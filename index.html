@@ -245,6 +245,14 @@ button{font:inherit;color:inherit}
 .as-c{height:12px;border-radius:3px;background:var(--line)}.as-c.on{background:#2E8B57}
 .al-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-left:4px solid var(--line);padding:4px 0 4px 10px}
 .al-high{border-left-color:var(--err)}.al-mid{border-left-color:var(--gold,#F2C14E)}
+.rr-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.rr-item{border-top:1px solid var(--line);padding:6px 0}
+.rr-item>summary{cursor:pointer;list-style:revert}
+.rr-head{border-bottom:1px solid var(--line);padding-bottom:4px}
+.rr-avg{border-top:2px solid var(--line);padding-top:6px}
+.rr-cell{display:flex;align-items:center;gap:6px}.rr-v{font-family:var(--f-mono);font-size:.85rem;min-width:26px}.rr-cell .meter{flex:1}
+.rr-body{padding:6px 0 4px 14px}
+#tq-rubric .rub-opt.sel{background:var(--accent);color:#fff}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 
 /* ---------- section view ---------- */
@@ -8189,10 +8197,12 @@ async function ssPost(payload){
   }
   if(a==="teacherScore"){
     const sc = Number(payload.score); if(!(sc>=0 && sc<=5)) throw new Error("Choose a score from 0 to 5.");
-    const r = await SB.from("submissions").update({teacher_score:sc, teacher_note:String(payload.note||"").slice(0,1000)}).eq("id", payload.row).select("id");
+    const upd = {teacher_score:sc, teacher_note:String(payload.note||"").slice(0,1000)}, rub = cleanRubric(payload.rubric); if(rub && TRCOL) upd.teacher_rubric = rub;
+    let r = await SB.from("submissions").update(upd).eq("id", payload.row).select("id");
+    if(r.error && TRCOL && upd.teacher_rubric && /teacher_rubric/.test(String(r.error.message||r.error.details||""))){ TRCOL = false; delete upd.teacher_rubric; r = await SB.from("submissions").update(upd).eq("id", payload.row).select("id"); }
     if(r.error) throw new Error(sbErr(r.error));
     if(!r.data || !r.data.length) throw new Error("Only a teacher account can publish scores. Sign in with the teacher Google account.");
-    return {ok:true};
+    return {ok:true, rubric: rub && upd.teacher_rubric? rub : null, rubricLost: !!(rub && !upd.teacher_rubric)};
   }
   if(a==="access"){
     const r = await SB.from("app_settings").upsert({key:"access", value:payload.cfg||{}}).select("key");
@@ -8202,6 +8212,7 @@ async function ssPost(payload){
   }
   throw new Error("Unknown request.");
 }
+let TRCOL = true;   /* turns false if the server has no teacher_rubric column yet */
 let FBCOL = true;   /* turns false if the server has no ai_feedback column yet */
 async function ssGet(params){
   const a = params.action;
@@ -8211,8 +8222,8 @@ async function ssGet(params){
   }
   const user = await sbUser();
   const COLS = "id,created_at,user_id,section,day,task,words,prompt,response_text,ai_result,teacher_score,teacher_note,app,audio_path";
-  const pick = async build=>{ let r = await build(FBCOL? COLS+",ai_feedback" : COLS); if(r.error && FBCOL && /ai_feedback/.test(String(r.error.message||r.error.details||""))){ FBCOL = false; r = await build(COLS); } return r; };
-  const toItem = x=>({fb:x.ai_feedback||null, row:x.id, time:x.created_at, section:x.section, day:x.day==null? "" : x.day, task:x.task, link:"", words:x.words, ai:x.ai_result||"", transcript:x.response_text||"", tscore:x.teacher_score==null? "" : x.teacher_score, tnote:x.teacher_note||"", mock:/mock/.test(x.app||""), prompt:x.prompt||""});
+  const pick = async build=>{ let r; for(let i=0;i<3;i++){ r = await build(COLS+(FBCOL?",ai_feedback":"")+(TRCOL?",teacher_rubric":"")); const m = r.error && String(r.error.message||r.error.details||""); if(m && TRCOL && /teacher_rubric/.test(m)){ TRCOL = false; continue; } if(m && FBCOL && /ai_feedback/.test(m)){ FBCOL = false; continue; } break; } return r; };
+  const toItem = x=>({fb:x.ai_feedback||null, trub:x.teacher_rubric||null, row:x.id, time:x.created_at, section:x.section, day:x.day==null? "" : x.day, task:x.task, link:"", words:x.words, ai:x.ai_result||"", transcript:x.response_text||"", tscore:x.teacher_score==null? "" : x.teacher_score, tnote:x.teacher_note||"", mock:/mock/.test(x.app||""), prompt:x.prompt||""});
   if(a==="feedback"){
     const r = await pick(c=>SB.from("submissions").select(c).eq("user_id", user.id).like("app","StratSix%").order("created_at",{ascending:false}).limit(200));
     if(r.error) throw new Error(sbErr(r.error)); return {ok:true, items:(r.data||[]).map(toItem)};
@@ -8658,7 +8669,7 @@ async function loadStudents(){
   try{
     const SUBC = "id,user_id,section,day,task,app,prompt,response_text,words,audio_path,ai_result,teacher_score,teacher_note,created_at";
     const subQ = c=>SB.from("submissions").select(c).order("created_at",{ascending:false}).limit(1000);
-    const subP = (async()=>{ let r = await subQ(FBCOL? SUBC+",ai_feedback" : SUBC); if(r.error && FBCOL && /ai_feedback/.test(String(r.error.message||r.error.details||""))){ FBCOL = false; r = await subQ(SUBC); } return r; })();
+    const subP = (async()=>{ let r; for(let i=0;i<3;i++){ r = await subQ(SUBC+(FBCOL?",ai_feedback":"")+(TRCOL?",teacher_rubric":"")); const m = r.error && String(r.error.message||r.error.details||""); if(m && TRCOL && /teacher_rubric/.test(m)){ TRCOL = false; continue; } if(m && FBCOL && /ai_feedback/.test(m)){ FBCOL = false; continue; } break; } return r; })();
     const [p, pr, sub] = await Promise.all([
       SB.from("profiles").select("id,full_name,email,role,created_at").order("full_name"),
       SB.from("progress").select("user_id,summary,updated_at"),
@@ -8681,8 +8692,8 @@ function stuSubCard(x){
   if(x.prompt) parts.push(h("details",null, h("summary",{class:"small muted",style:"cursor:pointer"},"Task prompt"), h("p",{class:"small",style:"white-space:pre-wrap"}, x.prompt)));
   if(x.response_text) parts.push(h("p",{style:"white-space:pre-wrap;margin:6px 0"}, x.response_text));
   if(x.audio_path){ parts.push(audio); audio.append(h("button",{class:"btn sm",type:"button",onclick:async(ev)=>{ ev.target.disabled = true; try{ const sg = await SB.storage.from("recordings").createSignedUrl(x.audio_path, 3600); if(sg.error) throw sg.error; audio.innerHTML = ""; audio.append(h("audio",{controls:"",src:sg.data.signedUrl,style:"width:100%"})); }catch(e){ ev.target.disabled = false; toast(sbErr(e)); } }},"Load recording")); }
-  const rep = reportFor({task:x.task, ai:x.ai_result, fb:x.ai_feedback||null, transcript:x.response_text, prompt:x.prompt});
-  if(rep) parts.push(h("details",null, h("summary",{class:"small muted",style:"cursor:pointer"},"Why this score"), rep));
+  const itm = {task:x.task, ai:x.ai_result, fb:x.ai_feedback||null, trub:x.teacher_rubric||null, transcript:x.response_text, prompt:x.prompt}; const rep = reportFor(itm), rrep = rubricReport(itm);
+  if(rep || rrep) parts.push(h("details",null, h("summary",{class:"small muted",style:"cursor:pointer"},"Why this score"), h("div",{class:"stack",style:"gap:10px"}, rep, rrep)));
   parts.push(h("div",{class:"row small",style:"gap:12px;flex-wrap:wrap"},
     h("span",{class:"pill"+(ai&&!ai.err&&ai.score?"":" warn")}, ai&&ai.err? "AI: not scored" : ai&&ai.score? "AI "+ai.score+"/5"+(ai.band? " · Band ≈ "+ai.band : "") : "AI: in the queue"),
     h("span",{class:"pill"+(x.teacher_score==null?" warn":"")}, x.teacher_score==null? "Teacher: not scored" : "Teacher "+x.teacher_score+"/5"),
@@ -9512,9 +9523,92 @@ function resultsPanel(){
     h("div",{class:"small muted"},"Positive difference: the AI scored higher than you. Reading and Listening are scored by correct answers. Writing and Speaking are scored 0 to 5. Fewer than 5 answers is marked “few data”. Click a row to open the student."));
 }
 /*SCOREREPORT_END*/
+/*RUBRIC_START*/
+/* ---------------- Rubric scoring: the teacher scores criterion by criterion; AI and teacher share the same rubrics (BS.rubrics) ---------------- */
+function rubIdFor(task){ const id = rubricFor(task); return id && BS.rubrics[id]? id : null; }
+function trubScores(it){ const t = it && it.trub; return t && typeof t==="object" && t.scores && typeof t.scores==="object"? t.scores : null; }
+function critRows(it){
+  const rid = rubIdFor(it && it.task); if(!rid) return [];
+  const rb = BS.rubrics[rid], fb = it.fb && typeof it.fb==="object"? it.fb : null, list = fb && Array.isArray(fb.criteria)? fb.criteria : [], ts = trubScores(it);
+  const ok = v => v!=null && !isNaN(v) && v>=0 && v<=5? v : null;
+  return rb.criteria.map(def=>{
+    const c = list.find(x=>x && (String(x.id||"").toLowerCase()===String(def.id).toLowerCase() || String(x.label||"").toLowerCase()===String(def.name).toLowerCase()));
+    return {def, ai: ok(c? numScore(c.score) : null), te: ok(ts && ts[def.id]!=null? numScore(ts[def.id]) : null), note: c && c.note? String(c.note) : ""};
+  });
+}
+/* AI criteria the rubric has no row for (older notes use other names): the older bars keep showing them */
+function aiCritUnmatched(it){ const rid = rubIdFor(it && it.task), fb = it && it.fb; if(!rid || !fb || !Array.isArray(fb.criteria)) return []; const rb = BS.rubrics[rid];
+  return fb.criteria.filter(c=>c && !rb.criteria.some(def=>String(c.id||"").toLowerCase()===String(def.id).toLowerCase() || String(c.label||"").toLowerCase()===String(def.name).toLowerCase())); }
+function levelText(def, s){ const f = Math.floor(s), lv = def.levels || {}; return {f, half: s%1>=0.5, cur: lv[f] || "", nxt: f<5? (lv[f+1] || "") : ""}; }
+function rubricReport(it){
+  const rows = critRows(it).filter(r=>r.ai!=null || r.te!=null); if(!rows.length) return null;
+  const avgOf = k=>{ const v = rows.map(r=>r[k]); return v.every(x=>x!=null)? roundHalf(v.reduce((a,x)=>a+x,0)/v.length) : null; };
+  const cell = v=>v==null? h("span",{class:"small muted"},"–") : h("div",{class:"rr-cell"}, h("span",{class:"rr-v"}, fs1(v)), h("div",{class:"meter"+(v<3?" red":"")}, h("i",{style:"width:"+(v*20)+"%"})));
+  const lowest = rows.reduce((m,r)=>{ const s = r.te!=null? r.te : r.ai; return (m==null || s<m.s)? {s, r} : m; }, null).r;
+  const items = rows.map(r=>{
+    const ref = r.te!=null? r.te : r.ai, lt = levelText(r.def, ref), who = r.te!=null? "Your teacher" : "AI";
+    return h("details",{class:"rr-item",open: r===lowest? "" : null, "data-crit":r.def.id},
+      h("summary",{class:"rr-row"}, h("span",{class:"rr-name"}, r.def.name), cell(r.ai), cell(r.te)),
+      h("div",{class:"stack rr-body",style:"gap:6px"},
+        h("div",{class:"sc-lv"}, h("div",{class:"small muted"}, who+": level "+lt.f+(lt.half? " reached, part of "+(lt.f+1) : " reached")), h("div",{class:"small"}, lt.cur)),
+        lt.nxt? h("div",{class:"sc-lv next"}, h("div",{class:"small muted"}, "To reach level "+(lt.f+1)), h("div",{class:"small"}, lt.nxt)) : null,
+        r.note? h("div",{class:"small muted"}, "AI note: "+r.note) : null));
+  });
+  const aiAvg = avgOf("ai"), teAvg = avgOf("te"), noAi = rows.filter(r=>r.ai==null).map(r=>r.def.name);
+  return h("div",{class:"rubric-report stack",style:"gap:8px"},
+    h("div",{class:"row",style:"justify-content:space-between;align-items:baseline"}, h("b",null,"Rubric report"), h("span",{class:"small muted"},"Tap a criterion for the level descriptions")),
+    h("div",{class:"rr-row rr-head small muted"}, h("span",null,"Criterion"), h("span",null,"AI"), h("span",null,"Teacher")),
+    ...items,
+    h("div",{class:"rr-row rr-avg small"}, h("b",null,"Average of criteria"), h("span",null, aiAvg==null? "–" : fs1(aiAvg)), h("span",null, teAvg==null? "–" : fs1(teAvg))),
+    noAi.length && rows.some(r=>r.ai!=null)? h("div",{class:"small muted"},"Judged by your teacher from the recording: "+noAi.join(", ")+".") : null);
+}
+/* teacher side: one row per criterion with the level buttons, the descriptions and a ½ toggle; fills the overall score */
+function rubricScorer(it, sp, onChange){
+  const rid = rubIdFor(it.task); if(!rid) return null;
+  const rb = BS.rubrics[rid], rows = critRows(it), base = {}, half = {};
+  rows.forEach(r=>{ if(r.te!=null){ base[r.def.id] = Math.floor(r.te); half[r.def.id] = r.te%1>=0.5; } });
+  const val = id=>base[id]==null? null : base[id] + (half[id] && base[id]<5? 0.5 : 0);
+  const avgOut = h("div",{class:"small",id:"tq-rub-avg",role:"status"});
+  const refs = {};
+  function recalc(){
+    const ids = rb.criteria.map(c=>c.id), got = ids.filter(i=>val(i)!=null);
+    if(got.length===ids.length){ const a = ids.reduce((s,i)=>s+val(i),0)/ids.length; avgOut.textContent = "Average of "+ids.length+" criteria: "+(Math.round(a*100)/100)+" → suggested score "+fs1(a); sp.value = fs1(a); onChange && onChange(); }
+    else avgOut.textContent = got.length? "Score every criterion to get the average ("+got.length+" of "+ids.length+")." : "Score each criterion, or type one overall score below.";
+  }
+  function paint(def){
+    const f = refs[def.id], b = base[def.id], v = val(def.id);
+    f.btns.forEach(x=>{ const on = b===Number(x.dataset.v); x.classList.toggle("sel", on); x.setAttribute("aria-pressed", on? "true":"false"); });
+    f.half.classList.toggle("sel", !!half[def.id] && b!=null && b<5); f.half.disabled = b==null || b>=5; f.half.setAttribute("aria-pressed", f.half.classList.contains("sel")? "true":"false");
+    if(b==null){ f.desc.textContent = "Choose the level that best matches the response."; f.nxt.textContent = ""; f.out.textContent = ""; return; }
+    const lt = levelText(def, v); f.desc.textContent = "Level "+b+": "+lt.cur; f.nxt.textContent = lt.nxt? (lt.half? "Also meets part of level "+(b+1)+": " : "Level "+(b+1)+" would need: ")+lt.nxt : ""; f.out.textContent = fs1(v);
+  }
+  const crit = rows.map(r=>{
+    const def = r.def, f = refs[def.id] = {};
+    f.desc = h("div",{class:"small rub-desc"}); f.nxt = h("div",{class:"small muted"}); f.out = h("b",{class:"mono"});
+    f.btns = def.scale.map(v=>h("button",{class:"rub-opt",type:"button",id:"rs-"+def.id+"-"+v,"data-v":String(v),onclick:()=>{ base[def.id] = v; if(v>=5) half[def.id] = false; paint(def); recalc(); }}, h("b",null,String(v)), def.short[v]));
+    f.half = h("button",{class:"btn sm",type:"button",id:"rs-"+def.id+"-half",onclick:()=>{ half[def.id] = !half[def.id]; paint(def); recalc(); }}, "+ ½");
+    return h("div",{class:"rub-row","data-crit":def.id},
+      h("div",{class:"row",style:"justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"}, h("h4",{style:"margin:0"}, def.name), h("span",{class:"small muted"}, r.ai!=null? "AI: "+fs1(r.ai)+"  " : "AI: not judged  ", f.out)),
+      h("div",{class:"rub-scale"+(def.scale.length===5?" five":"")}, ...f.btns), h("div",{class:"row",style:"gap:8px;align-items:center"}, f.half), f.desc, f.nxt);
+  });
+  rows.forEach(r=>paint(r.def));
+  const fromAi = rows.some(r=>r.ai!=null)? h("button",{class:"btn sm",type:"button",id:"rs-from-ai",onclick:()=>{ rows.forEach(r=>{ if(r.ai!=null){ base[r.def.id] = Math.floor(r.ai); half[r.def.id] = r.ai%1>=0.5; paint(r.def); } }); recalc(); }},"Start from the AI scores") : null;
+  const node = h("div",{class:"stack",style:"gap:10px",id:"tq-rubric"}, h("div",{class:"row",style:"justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"}, h("b",null,"Score by rubric"), fromAi), h("div",{class:"small muted"},"Pick the level that fits best. Use + ½ when the response fully meets that level and clearly meets part of the next."), ...crit, avgOut,
+    h("div",{class:"small muted"},"Full rubric tables: Guides → Rubrics. Your overall score is the average rounded to the nearest 0.5; you can still change it below."));
+  recalc();
+  return {node, rid,
+    read(){ const s = {}; rb.criteria.forEach(c=>{ const v = val(c.id); if(v!=null) s[c.id] = v; }); return s; },
+    state(){ const n = Object.keys(this.read()).length; return n===0? "none" : n===rb.criteria.length? "all" : "some"; }};
+}
+function cleanRubric(r){
+  if(!r || !BS.rubrics[r.rid]) return null; const out = {};
+  BS.rubrics[r.rid].criteria.forEach(c=>{ const v = Number(r.scores && r.scores[c.id]); if(r.scores && r.scores[c.id]!=null && v>=0 && v<=5) out[c.id] = Math.round(v*2)/2; });
+  return Object.keys(out).length===BS.rubrics[r.rid].criteria.length? {v:1, rid:r.rid, scores:out} : null;
+}
+/*RUBRIC_END*/
 function fbDetail(it){
   const fb = it.fb; if(!fb || typeof fb!=="object") return null; const parts = [];
-  const cr = Array.isArray(fb.criteria)? fb.criteria.filter(c=>c && c.label && c.score!=null && !isNaN(Number(c.score))) : [];
+  const cr = (Array.isArray(fb.criteria) && !(critRows(it).some(r=>r.ai!=null) && aiCritUnmatched(it).length===0))? fb.criteria.filter(c=>c && c.label && c.score!=null && !isNaN(Number(c.score))) : [];
   if(cr.length) parts.push(h("div",{class:"stack",style:"gap:6px"}, h("b",{class:"small"},"What affected your score"), h("div",{class:"bars"}, ...cr.map(c=>{ const v = Math.max(0,Math.min(5,Number(c.score))); return h("div",{class:"stack",style:"gap:2px"}, h("div",{class:"bar-row"}, h("span",null,String(c.label)), h("div",{class:"meter"+(v<3?" red":"")}, h("i",{style:"width:"+(v*20)+"%"})), h("span",{class:"v"}, v+"/5")), c.note? h("div",{class:"small muted"}, String(c.note)) : null); }))));
   const fx = Array.isArray(fb.fixes)? fb.fixes.filter(f=>f && f.from && f.to) : [];
   if(fx.length) parts.push(h("div",{class:"stack",style:"gap:6px"}, h("b",{class:"small"},"Fix these"), h("ul",{class:"fb-fixes"}, ...fx.slice(0,6).map(f=>h("li",null, h("span",{class:"fx-from"}, String(f.from)), " → ", h("span",{class:"fx-to"}, String(f.to)), f.why? h("div",{class:"small muted"}, String(f.why)) : null)))));
@@ -9531,6 +9625,7 @@ function fbCard(it){
     h("div",{class:"row",style:"justify-content:space-between"}, h("div",null, h("div",{class:"eyebrow"}, it.section+(it.day? " · Day "+it.day : "")+" · "+new Date(it.time).toLocaleDateString()), h("h3",null, it.task)), it.link? h("a",{class:"btn sm",href:it.link,target:"_blank",rel:"noopener"}, it.section==="Speaking"? "My recording" : "My portfolio") : null),
     h("div",{class:"fb-scores"}, aiBox, tBox),
     reportFor(it),
+    rubricReport(it),
     fbDetail(it),
     it.transcript? h("details",{class:"small",open:(it.fb&&Array.isArray(it.fb.fixes)&&it.fb.fixes.length)?true:null}, h("summary",{style:"cursor:pointer"}, it.section==="Speaking"? "What we heard" : "Your response"), h("div",{class:"rec-heard",style:"margin-top:6px"}, ...markFixes(it.transcript, it.fb&&it.fb.fixes))) : null,
     h("div",{class:"row",style:"gap:8px;flex-wrap:wrap"}, h("button",{class:"btn primary sm",type:"button",onclick:()=>go(retryTarget(it))}, it.mock? "Open the Test Simulator" : "Try again")),
@@ -9570,16 +9665,17 @@ function teacherReview(){
     const ctxBox = h("div",{class:"small muted"});
     ctxItems().then(list=>{ ctxBox.textContent = ctxLine(it, list); });
     const note = h("textarea",{class:"textarea",id:"tq-note",style:"min-height:80px",placeholder:"Note to the student (optional)"}); note.value = it.tnote||"";
+    const scorer = rubricScorer(it, sp, upd);
     const saveB = h("button",{class:"btn red",type:"button"},"Publish to student");
     const agree = ai&&ai.score&&!isNaN(Number(ai.score))? h("button",{class:"btn",type:"button",onclick:()=>{ sp.value = fs1(ai.score); upd(); }},"Agree with AI") : null;
-    saveB.addEventListener("click", async ()=>{ const pv = numScore(sp.value); if(pv==null || pv<0 || pv>5){ toast("Enter a score from 0 to 5."); return; } const pick = Math.round(pv*2)/2; saveB.disabled = true; try{ await ssPost({action:"teacherScore", row:it.row, score:pick, note:note.value}); it.tscore = pick; it.tnote = note.value; toast("Published."); items = items.filter(x=>x!==it || showAll.checked); sel = null; drawQ(); drawD(); status.textContent = items.length+" to review"; }catch(e){ toast(e.message); } finally{ saveB.disabled = false; } });
+    saveB.addEventListener("click", async ()=>{ const pv = numScore(sp.value); if(pv==null || pv<0 || pv>5){ toast("Enter a score from 0 to 5."); return; } const pick = Math.round(pv*2)/2; const st = scorer? scorer.state() : "none"; if(st==="some"){ toast("Score every criterion, or clear the rubric scores and use one overall score."); return; } const rub = st==="all"? {rid:scorer.rid, scores:scorer.read()} : null; saveB.disabled = true; try{ const out = await ssPost({action:"teacherScore", row:it.row, score:pick, note:note.value, rubric:rub}); it.tscore = pick; it.tnote = note.value; if(out && out.rubric) it.trub = out.rubric; toast(out && out.rubricLost? "Published. The criterion scores were not saved: the database update for rubric scores is pending." : "Published."); items = items.filter(x=>x!==it || showAll.checked); sel = null; drawQ(); drawD(); status.textContent = items.length+" to review"; }catch(e){ toast(e.message); } finally{ saveB.disabled = false; } });
     detail.append(h("div",{class:"panel stack"},
       h("div",{class:"eyebrow"}, it.section+(it.day?" · Day "+it.day:"")+" · "+it.task+" · "+new Date(it.time).toLocaleString()), h("h2",null, it.name),
       it.prompt? h("div",{class:"small"}, h("b",null,"Task: "), it.prompt) : null,
       it.link? h("a",{class:"btn sm",href:it.link,target:"_blank",rel:"noopener"}, "Open the recording") : null,
       it.transcript? h("div",{class:"rec-heard"}, h("b",null, it.section==="Speaking"? "Transcript: " : "Response: "), it.transcript) : (it.section==="Speaking"? h("div",{class:"small muted"},"No transcript from this device. Listen to the recording.") : null),
       h("div",{class:"fb-scores"}, h("div",{class:"fb-score ai"}, h("div",{class:"small"},"AI estimate"), h("div",{class:"big"}, ai&&ai.score? ai.score : "–"), ai&&ai.band? h("div",{class:"small"},"≈ Band "+ai.band):null, ai&&ai.link? h("a",{href:ai.link,target:"_blank",rel:"noopener",style:"color:#fff"},"AI report"):null), h("div",{class:"fb-score"}, h("div",{class:"small muted"},"Your score (0 to 5, halves allowed)"), sp)),
-      flag, reportFor(it), fbDetail(it), ctxBox,
+      flag, reportFor(it), fbDetail(it), scorer? scorer.node : null, ctxBox,
       h("label",{for:"tq-note",class:"small"},"Note to student"), note, h("div",{class:"row"}, agree, saveB)));
   }
   const showAll = h("input",{type:"checkbox",id:"tq-all"});
@@ -11193,7 +11289,7 @@ function a11yLabel(root){
 }
 try{ new MutationObserver(()=>{ clearTimeout(a11yLabel._t); a11yLabel._t = setTimeout(()=>a11yLabel(),150); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 /* test hooks exist only when a test harness sets window.__BS_ENABLE_TEST before the page loads; nothing is exposed to students */
-if(window.__BS_ENABLE_TEST) window.__BS_TEST = {stuAlerts, dayCells, heatClass, progressSummary, dayOverride, isUnlocked, modOpen, modCalc, loadGrants, setACC:c=>{ ACC = Object.assign({}, ACC_DEFAULT, c); }, getACC:()=>ACC, viewHash, parseHash, blkKey, buildCW, ssPost, ssGet, signedIn, syncNow, loadStudents, go, simOpen, simPlan, simLockText, getAcc:()=>ACC, setAcc:o=>{ ACC = Object.assign({}, ACC_DEFAULT, o||{}); }, rubricFor, aiNum, gapInfo, wordsOf, alignWords, whyBlock, repeatReport, reportFor, ctxLine, resultRows, resultStats, rowStatus, resultsPanel, fbCard, stuSubCard, STU, RESV, fs1, adoptSession, signOutGoogle, restoreProgress, syncLabel, syncDirty, S:()=>S, dayReqs, typingSeries, SYNC, timers:{clear(){ clearTimeout(_syncT); clearTimeout(_retryT); }}, save};
+if(window.__BS_ENABLE_TEST) window.__BS_TEST = {critRows, rubricReport, cleanRubric, stuAlerts, dayCells, heatClass, progressSummary, dayOverride, isUnlocked, modOpen, modCalc, loadGrants, setACC:c=>{ ACC = Object.assign({}, ACC_DEFAULT, c); }, getACC:()=>ACC, viewHash, parseHash, blkKey, buildCW, ssPost, ssGet, signedIn, syncNow, loadStudents, go, simOpen, simPlan, simLockText, getAcc:()=>ACC, setAcc:o=>{ ACC = Object.assign({}, ACC_DEFAULT, o||{}); }, rubricFor, aiNum, gapInfo, wordsOf, alignWords, whyBlock, repeatReport, reportFor, ctxLine, resultRows, resultStats, rowStatus, resultsPanel, fbCard, stuSubCard, STU, RESV, fs1, adoptSession, signOutGoogle, restoreProgress, syncLabel, syncDirty, S:()=>S, dayReqs, typingSeries, SYNC, timers:{clear(){ clearTimeout(_syncT); clearTimeout(_retryT); }}, save};
 })();
 
 </script>
