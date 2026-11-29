@@ -69,7 +69,7 @@ FB2 = {"level":3,
   "why":{"summary":"You fully reached level 3 and part of level 4. You have detail for two points, but not yet for the third.",
          "earned":{"text":"A clear purpose and a specific reason.","quote":"I was sick on Monday and missed the quiz"},
          "held_back":{"text":"Your third point is one short sentence.","quote":"this words is not in the text"}},
-  "criteria":[{"id":"task","label":"Task completion","score":4,"note":"ok"},{"id":"register","label":"Organization and tone","score":3.5,"note":"ok"},{"id":"language","label":"Language use","score":3,"note":"ok"}],
+  "criteria":[{"id":"Elaboration","label":"Elaboration","score":4,"note":"ok"},{"id":"Social","label":"Social conventions","score":3.5,"note":"ok"},{"id":"Accuracy","label":"Accuracy","score":3,"note":"ok"}],
   "fixes":[{"criterion":"language","from":"I am agree","to":"I agree","why":"Agree is a verb."}],
   "next":"To reach 4: add one reason and one time to your third point."}
 def sub(i, uid, sec_, task, day, ai, ts, text, prompt, fb=None, days_ago=0):
@@ -114,12 +114,12 @@ async def main():
         ct = await card.inner_text()
         res.append(("half point is explained", "Why 3.5 and not 3 or 4" in ct and "You fully reached level 3 and part of level 4." in ct))
         res.append(("scale is drawn", await card.locator(".sc-scale").count()==1 and await card.locator(".sc-ticks span").count()==6))
-        res.append(("level descriptors come from the rubric", "Language use · level 3 reached" in ct and "Level 4 · next" in ct))
+        res.append(("level descriptors come from the rubric", "Accuracy · level 3 reached" in ct and "Level 4 · next" in ct))
         res.append(("what earned it and what held it back are shown", "What earned it." in ct and "What held it back." in ct and "A clear purpose and a specific reason." in ct))
         res.append(("exact quote is shown", "“I was sick on Monday and missed the quiz”" in ct))
         res.append(("an invented quote is not shown", "this words is not in the text" not in ct and "Your third point is one short sentence." in ct))
         res.append(("reach-next action is shown once", ct.count("To reach 4: add one reason and one time to your third point.")==1 and "Next time:" not in ct))
-        res.append(("criteria and fixes still render", "Task completion" in ct and "I am agree" in ct))
+        res.append(("criteria and fixes still render", "Elaboration" in ct and "I am agree" in ct))
         old = page.locator(".fb-card").filter(has_text="hello again")
         ot = await old.inner_text()
         res.append(("old note without a report shows the scale and says so", await old.locator(".sc-scale").count()==1 and "A detailed report is not available for this score." in ot))
