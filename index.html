@@ -226,6 +226,25 @@ button{font:inherit;color:inherit}
 .format-table th{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
 .format-table td.sec{font-weight:700;font-family:var(--f-display)}
 .tbl-wrap{overflow-x:auto}
+.sec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tl{display:flex;flex-direction:column;gap:4px;min-width:560px}
+.tl-row{display:flex;align-items:center;gap:3px}
+.tl-lab{width:76px;flex:none;font-size:.78rem;color:var(--muted)}
+.tl-n0{flex:1;text-align:center;font-size:.68rem;color:var(--muted)}
+.tl-c{flex:1;min-width:0;height:24px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-family:var(--f-mono);border:1px solid transparent}
+.tl-legend .tl-c{flex:none;width:16px;height:16px;vertical-align:middle;margin:0 2px}
+.tl-g,.hm-4{background:#2E8B57;color:#fff}.tl-a,.hm-3{background:#9BD3AE;color:#0B2F2E}.tl-r,.hm-1{background:#E4806F;color:#fff}.hm-2{background:#F2C14E;color:#0B2F2E}
+.tl-d{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.tl-n{background:var(--paper);color:var(--muted);border-color:var(--line)}
+.hm-f{background:var(--paper);color:var(--muted);border:1px dashed var(--line)}.hm-0{background:transparent;color:var(--muted)}
+.tl-cur{outline:2px solid var(--gold,#F2C14E);outline-offset:1px}
+.hm-table td.hm{text-align:center;font-family:var(--f-mono);font-size:.78rem;min-width:44px}
+.hm-table td.hm.hm-f span{color:var(--muted)}
+.hm-foot td{border-top:2px solid var(--line)}
+.as{display:grid;grid-template-columns:repeat(28,1fr);gap:3px}
+.as-c{height:12px;border-radius:3px;background:var(--line)}.as-c.on{background:#2E8B57}
+.al-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-left:4px solid var(--line);padding:4px 0 4px 10px}
+.al-high{border-left-color:var(--err)}.al-mid{border-left-color:var(--gold,#F2C14E)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 
 /* ---------- section view ---------- */
@@ -7485,7 +7504,7 @@ function ymd(t){ const d = new Date(t); if(isNaN(d)) return null; return d.getFu
 function activityTimes(){ const out = []; const add = t=>{ if(t) out.push(String(t)); }; for(const k in S.res) add((S.res[k]||{}).at); for(const k in S.days) add((S.days[k]||{}).at); (S.subs||[]).forEach(x=>add(x.at)); return out; }
 function activityDates(){ const set = {}; activityTimes().forEach(t=>{ const y = ymd(t); if(y) set[y] = 1; }); return Object.keys(set).sort(); }
 function lastActivity(){ const a = activityTimes().sort(); return a.length? a[a.length-1] : null; }
-function progressSummary(){ const sections = {}; SECS.forEach(sec=>{ try{ const st = secStats(sec); sections[sec] = {done:st.done,total:st.total,c:st.c,t:st.t,self:st.self}; }catch(e){} }); return {sections, mocks:Object.keys(S.res||{}).filter(k=>k.endsWith("-summary")).length, last:S.last||null, started:S.started||null, types:(function(){ try{ return taskAgg(); }catch(e){ return {}; } })(), lastAct:(function(){ try{ return lastActivity(); }catch(e){ return null; } })(), ex:(function(){ try{ const m = {}; for(const k in S.res){ const r = S.res[k]; if(!r || !r.tt || String(r.tt).indexOf("MOCK")===0 || /-summary$/.test(k)) continue; const mt = k.match(/^([a-z0-9]+)-(\d+)-/); if(!mt || SECS.indexOf(mt[1])<0) continue; const id = mt[1]+"|"+mt[2]+"|"+r.tt; const e = m[id] = m[id] || {s:mt[1], d:+mt[2], tt:r.tt, c:0, t:0, at:null}; e.c += r.c; e.t += r.t; if(r.at && (!e.at || r.at>e.at)) e.at = r.at; } return Object.keys(m).map(k=>m[k]).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))).slice(0,120); }catch(e){ return []; } })(), typing:(function(){ try{ return typingSeries().slice(-40).map(x=>({d:ymd(x.at),c:x.c,w:x.w,a:x.a,v:x.dev})); }catch(e){ return []; } })(), act:(function(){ try{ return activityDates().slice(-60); }catch(e){ return []; } })()}; }
+function progressSummary(){ const sections = {}; SECS.forEach(sec=>{ try{ const st = secStats(sec); sections[sec] = {done:st.done,total:st.total,c:st.c,t:st.t,self:st.self}; }catch(e){} }); return {sections, mocks:Object.keys(S.res||{}).filter(k=>k.endsWith("-summary")).length, last:S.last||null, started:S.started||null, types:(function(){ try{ return taskAgg(); }catch(e){ return {}; } })(), lastAct:(function(){ try{ return lastActivity(); }catch(e){ return null; } })(), ex:(function(){ try{ const m = {}; for(const k in S.res){ const r = S.res[k]; if(!r || !r.tt || String(r.tt).indexOf("MOCK")===0 || /-summary$/.test(k)) continue; const mt = k.match(/^([a-z0-9]+)-(\d+)-/); if(!mt || SECS.indexOf(mt[1])<0) continue; const id = mt[1]+"|"+mt[2]+"|"+r.tt; const e = m[id] = m[id] || {s:mt[1], d:+mt[2], tt:r.tt, c:0, t:0, at:null}; e.c += r.c; e.t += r.t; if(r.at && (!e.at || r.at>e.at)) e.at = r.at; } return Object.keys(m).map(k=>m[k]).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))).slice(0,120); }catch(e){ return []; } })(), typing:(function(){ try{ return typingSeries().slice(-40).map(x=>({d:ymd(x.at),c:x.c,w:x.w,a:x.a,v:x.dev})); }catch(e){ return []; } })(), act:(function(){ try{ return activityDates().slice(-60); }catch(e){ return []; } })(), dd:(function(){ try{ const o = {}; SECS.forEach(sec=>{ o[sec] = []; for(let n=1;n<=17;n++){ const d = S.days[dayKey(sec,n)]; o[sec].push(d && d.done? (ymd(d.at)||"1") : ""); } }); return o; }catch(e){ return {}; } })(), da:(function(){ try{ const o = {}; SECS.forEach(sec=>{ o[sec] = []; for(let n=1;n<=17;n++) o[sec].push([0,0]); }); for(const k in S.res){ const r = S.res[k]; if(!r || !r.tt || String(r.tt).indexOf("MOCK")===0 || /-summary$/.test(k)) continue; const mt = k.match(/^([a-z0-9]+)-(\d+)-/); if(!mt || !o[mt[1]] || +mt[2]<1 || +mt[2]>17) continue; const c = o[mt[1]][+mt[2]-1]; c[0] += r.c; c[1] += r.t; } return o; }catch(e){ return {}; } })()}; }
 function syncSoon(){ if(!SB || !signedIn()) return; clearTimeout(_syncT); _syncT = setTimeout(syncNow, 4000); }
 function syncFail(e){
   const off = (typeof navigator!=="undefined" && navigator.onLine===false) || /Failed to fetch|NetworkError|network/i.test(String((e&&e.message)||e||""));
@@ -8670,6 +8689,124 @@ function stuSubCard(x){
     x.teacher_note? h("span",{class:"muted"}, x.teacher_note) : null));
   return h("div",{class:"panel stack",style:"gap:6px"}, ...parts);
 }
+/*SHEET_START*/
+/* ---------------- Teacher: student sheet (section cards, 85-day timeline), group heat map, alerts with suggested actions ---------------- */
+const SEC_FULL = {reading:"Reading", listening:"Listening", writing:"Writing I", writing2:"Writing II", speaking:"Speaking"};
+function secKey(s){ const v = String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""); return v==="writingi"||v==="writing"? "writing" : v==="writingii"||v==="writing2"? "writing2" : SECS.indexOf(v)>=0? v : ""; }
+function sumOf(r){ return (r && r.prog && r.prog.summary) || {}; }
+/* 17 cells per section. dd (done dates) and da (correct/total per day) come from newer syncs; older summaries fall back to "first N days done". */
+function dayCells(r){
+  const sm = sumOf(r), dd = sm.dd || {}, da = sm.da || {}, secs = sm.sections || {}, out = {};
+  SECS.forEach(sec=>{
+    const known = Array.isArray(dd[sec]), doneN = (secs[sec] && secs[sec].done) || 0, arr = [];
+    for(let n=1;n<=17;n++){ const d = known? dd[sec][n-1] : null, a = Array.isArray(da[sec]) && Array.isArray(da[sec][n-1])? da[sec][n-1] : null;
+      arr.push({n, done: known? !!d : n<=doneN, at: d && d!=="1"? d : null, c:a? a[0] : 0, t:a? a[1] : 0, est: !known}); }
+    out[sec] = arr; });
+  return out;
+}
+function cellClass(c){ if(!c.done) return "tl-n"; if(!c.t) return "tl-d"; const p = pct(c.c,c.t); return p>=90? "tl-g" : p>=70? "tl-a" : "tl-r"; }
+function heatClass(p, t){ if(!t) return "hm-0"; if(t<5) return "hm-f"; return p>=90? "hm-4" : p>=80? "hm-3" : p>=60? "hm-2" : "hm-1"; }
+function secAverages(r, sec){
+  const ai = [], te = [];
+  r.subs.forEach(x=>{ if(secKey(x.section)!==sec) return; const a = aiParse(x.ai_result); if(a && !a.err && a.score!=null && !isNaN(Number(a.score))) ai.push(Number(a.score)); if(x.teacher_score!=null) te.push(Number(x.teacher_score)); });
+  const av = a=>a.length? a.reduce((s,v)=>s+v,0)/a.length : null;
+  return {ai:av(ai), nAi:ai.length, te:av(te), nTe:te.length, n:r.subs.filter(x=>secKey(x.section)===sec).length};
+}
+function weakType(r, sec){
+  const ex = Array.isArray(sumOf(r).ex)? sumOf(r).ex : [], a = {};
+  ex.forEach(e=>{ if(e && e.s===sec && e.t){ a[e.tt] = a[e.tt] || {c:0,t:0}; a[e.tt].c += e.c; a[e.tt].t += e.t; } });
+  const ks = Object.keys(a).filter(k=>a[k].t>=5 && k!=="X-Q").sort((x,y)=>pct(a[x].c,a[x].t)-pct(a[y].c,a[y].t));
+  return ks.length? {tt:ks[0], p:pct(a[ks[0]].c,a[ks[0]].t), t:a[ks[0]].t} : null;
+}
+function secCard(r, sec){
+  const sm = sumOf(r), st = (sm.sections || {})[sec], cells = dayCells(r)[sec], av = secAverages(r, sec);
+  const done = cells.filter(c=>c.done).length, nextC = cells.find(c=>!c.done), wk = weakType(r, sec);
+  const last = cells.filter(c=>c.at).map(c=>c.at).sort().pop() || null;
+  const state = !st && !av.n? ["plain","Not started"] : done>=17? ["ok","Finished"] : done===0? ["plain","Not started"] : ["plain","In progress"];
+  const line = (k,v)=>h("div",{class:"row small",style:"justify-content:space-between;gap:8px"}, h("span",{class:"muted"},k), h("span",null,v));
+  return h("div",{class:"panel stack sec-card",style:"gap:8px","data-sec":sec},
+    h("div",{class:"row",style:"justify-content:space-between;align-items:center;gap:8px"}, h("b",null,SEC_FULL[sec]), h("span",{class:"pill"}, state[1])),
+    h("div",{class:"small"}, done+" of 17 days"+(nextC? " · next: Day "+nextC.n : "")), stuBar(Math.round(100*done/17)),
+    st && st.t? line("Accuracy (auto-scored)", pct(st.c,st.t)+"% · "+st.c+"/"+st.t) : line("Accuracy (auto-scored)","–"),
+    st && st.self!=null? line("Self-score", Number(st.self).toFixed(1)+"/5") : null,
+    av.n? line("Submissions", av.n+" · AI "+(av.ai==null? "–" : av.ai.toFixed(1))+" · you "+(av.te==null? "–" : av.te.toFixed(1))) : line("Submissions","0"),
+    wk? line("Weakest type", (TT[wk.tt]||wk.tt)+" "+wk.p+"%") : null,
+    last? line("Last finished day", last) : null);
+}
+function timelineGrid(r){
+  const cells = dayCells(r), total = SECS.reduce((a,s)=>a+cells[s].filter(c=>c.done).length,0), est = SECS.some(s=>cells[s][0].est) && total>0;
+  const head = h("div",{class:"tl-row tl-head"}, h("span",{class:"tl-lab"},""), ...Array.from({length:17},(_,i)=>h("span",{class:"tl-n0"}, String(i+1))));
+  const rows = SECS.map(sec=>{ const nextC = cells[sec].find(c=>!c.done);
+    return h("div",{class:"tl-row"}, h("span",{class:"tl-lab"}, SEC_FULL[sec]), ...cells[sec].map(c=>{ const p = c.t? pct(c.c,c.t) : null;
+      const tip = SEC_FULL[sec]+" Day "+c.n+" · "+(c.done? "done"+(c.at? " "+c.at : "") : "not done")+(c.t? " · "+p+"% ("+c.c+"/"+c.t+")" : "");
+      return h("span",{class:"tl-c "+cellClass(c)+(nextC && nextC.n===c.n? " tl-cur" : ""), title:tip, "aria-label":tip}, String(c.n)); })); });
+  const leg = h("div",{class:"small muted tl-legend"}, h("span",{class:"tl-c tl-g"},""), " 90%+ ", h("span",{class:"tl-c tl-a"},""), " 70–89% ", h("span",{class:"tl-c tl-r"},""), " under 70% ", h("span",{class:"tl-c tl-d"},""), " done, no auto-score ", h("span",{class:"tl-c tl-n"},""), " not done ", h("span",{class:"tl-c tl-n tl-cur"},""), " next day");
+  return {total, node:h("div",{class:"stack",style:"gap:8px"}, h("div",{class:"tbl-wrap"}, h("div",{class:"tl",role:"group","aria-label":"85-day timeline"}, head, ...rows)), leg, est? h("div",{class:"small muted"},"Day-by-day detail appears after this student syncs again; until then days are shown in order.") : null)};
+}
+function activityStrip(r){
+  const act = new Set(Array.isArray(sumOf(r).act)? sumOf(r).act : []), now = new Date(); now.setHours(12,0,0,0); const out = [];
+  for(let i=55;i>=0;i--){ const d = new Date(now.getTime()-i*864e5), y = ymd(d); out.push(h("span",{class:"as-c"+(act.has(y)? " on":""), title:y+(act.has(y)? " · active" : "")})); }
+  return h("div",{class:"stack",style:"gap:6px"}, h("div",{class:"as"}, ...out), h("div",{class:"small muted"},"Last 8 weeks · "+[...act].filter(y=>Date.now()-Date.parse(y)<56*864e5).length+" active days"));
+}
+/* ---- alerts: each one pairs the finding with an action the teacher can take ---- */
+function stuAlerts(r){
+  const out = [], sm = sumOf(r), s = stuStatus(r), name = r.p.full_name || r.p.email; const first = (name||"").split(" ")[0] || "there";
+  const add = (sev, key, title, action, msg)=>out.push({sev, key, title, action, msg, r});
+  const cells = dayCells(r);
+  const nextOf = sec=>{ const c = cells[sec].find(x=>!x.done); return c? c.n : null; };
+  if(s.state==="notstarted") add("high","notstarted","Has not started (joined "+s.joined+" days ago)","Send a welcome message, check that they can sign in with Google, and agree on a start day.", "Hi "+first+", I noticed you have not started StratSix yet. Can you sign in and open Reading Day 1 today? Tell me if anything is not working.");
+  else if(s.state==="stalled"){ const l = s.last; const sec = l && l.sec; const nd = sec? nextOf(sec) : null;
+    add(s.idle>=8? "high":"mid","stalled","No activity for "+s.idle+" days"+(l? " (last: "+cap(l.sec)+" Day "+l.day+")" : ""), "Message the student today, ask what blocked them"+(sec&&nd? ", and agree to resume "+cap(sec)+" Day "+nd : "")+".", "Hi "+first+", I have not seen you in StratSix for "+s.idle+" days. Can you do "+(sec&&nd? cap(sec)+" Day "+nd : "one day")+" today and tell me how it goes?"); }
+  const lows = []; SECS.forEach(sec=>cells[sec].forEach(c=>{ if(c.done && c.t>=5 && pct(c.c,c.t)<80) lows.push({sec, n:c.n, p:pct(c.c,c.t), c:c.c, t:c.t}); }));
+  lows.sort((a,b)=>a.p-b.p).slice(0,3).forEach(x=>add(x.p<70? "high":"mid","low-"+x.sec+x.n, SEC_FULL[x.sec]+" Day "+x.n+" finished at "+x.p+"% ("+x.c+"/"+x.t+")", "Ask the student to repeat "+SEC_FULL[x.sec]+" Day "+x.n+" before moving on, and review the exit check together.", "Hi "+first+", please repeat "+SEC_FULL[x.sec]+" Day "+x.n+" and aim for 90% on the exit check. Tell me which question types feel hard."));
+  const ty = sm.types || {}; Object.keys(ty).filter(k=>k!=="X-Q" && ty[k] && ty[k].t>=10 && pct(ty[k].c,ty[k].t)<60).sort((a,b)=>pct(ty[a].c,ty[a].t)-pct(ty[b].c,ty[b].t)).slice(0,2).forEach(k=>add("mid","weak-"+k,"Weak spot: "+(TT[k]||k)+" "+pct(ty[k].c,ty[k].t)+"% ("+ty[k].t+" answers)","Reopen the Strategy and Worked example stages for this task type, or practise it together in class.", "Hi "+first+", "+(TT[k]||k)+" is where you lose the most points. Please redo the Strategy and Worked example stages and try 5 new questions."));
+  if(s.pend>0 && s.oldest!=null && s.oldest>=2) add(s.oldest>=5? "high":"mid","pending", s.pend+" response"+(s.pend===1?"":"s")+" waiting for your score (oldest "+s.oldest+" days)","Open Teacher guide → Review queue and score them, so the student sees the report.", null);
+  const pairs = r.subs.map(x=>{ const a = aiParse(x.ai_result); return a && !a.err && a.score!=null && x.teacher_score!=null? Math.abs(Number(a.score)-Number(x.teacher_score)) : null; }).filter(v=>v!=null);
+  if(pairs.length>=2 && pairs.reduce((a,v)=>a+v,0)/pairs.length>=1) add("mid","gap","AI and your scores differ by "+(pairs.reduce((a,v)=>a+v,0)/pairs.length).toFixed(1)+" on average ("+pairs.length+" responses)","Compare the AI reasons with your notes on these responses and tell me what the AI misjudges.", null);
+  const sc = r.subs.filter(x=>x.teacher_score!=null || aiNum({ai_result:x.ai_result})!=null).slice(0,3).map(x=>x.teacher_score!=null? Number(x.teacher_score) : aiNum({ai_result:x.ai_result})).reverse();
+  if(sc.length===3 && sc[0]-sc[2]>=1 && sc[0]>=sc[1] && sc[1]>=sc[2]) add("mid","trend","Scores falling: "+sc.join(" → "),"Review the last three responses with the student and revisit the Strategy stage for that task.", null);
+  if(s.typeLow) add("low","typing","Typing: "+s.ty[s.ty.length-1].c+" words/min copying after "+s.ty.length+" checks (goal "+TC_GOAL+"+)","Suggest 5 minutes of typing practice each day and keep the Typing Check at the start of every Writing day.", "Hi "+first+", your typing speed is still low. Please spend 5 minutes a day on the Typing Check; it will help in the Writing section.");
+  if(s.state==="finished") add("low","finished","Finished all 85 days","Schedule a final-rehearsal review and plan the real test date.", null);
+  const rank = {high:0, mid:1, low:2}; return out.sort((a,b)=>rank[a.sev]-rank[b.sev]);
+}
+function alertRow(a, withName){
+  const sevLab = {high:"Act now", mid:"Soon", low:"Note"}[a.sev];
+  const copy = a.msg? h("button",{class:"btn sm",type:"button",onclick:async(ev)=>{ ev.stopPropagation(); try{ await navigator.clipboard.writeText(a.msg); toast("Message copied"); }catch(e){ toast("Could not copy. Select the text and copy it."); } }},"Copy message") : null;
+  return h("div",{class:"al-row al-"+a.sev, "data-alert":a.key},
+    h("div",{class:"stack",style:"gap:2px;min-width:0"}, h("div",null, h("span",{class:"pill"+(a.sev==="low"?"":" warn")}, sevLab), " ", withName? h("button",{class:"linklike",type:"button",onclick:()=>{ STU.sel = a.r; render(); window.scrollTo(0,0); }}, a.r.p.full_name||a.r.p.email) : null, withName? " · " : "", h("b",null,a.title)), h("div",{class:"small muted"},"Suggested action: "+a.action)),
+    copy);
+}
+const ALV = {all:false};
+function alertsPanel(){
+  const all = []; STU.rows.filter(r=>r.p.role!=="teacher").forEach(r=>stuAlerts(r).forEach(a=>all.push(a)));
+  const rank = {high:0, mid:1, low:2}; all.sort((a,b)=>rank[a.sev]-rank[b.sev]);
+  const urgent = all.filter(a=>a.sev!=="low"), shown = ALV.all? urgent : urgent.slice(0,8);
+  return h("div",{class:"panel stack",id:"alerts-panel"}, h("h2",null,"Alerts and suggested actions"),
+    urgent.length? h("div",{class:"stack",style:"gap:10px"}, ...shown.map(a=>alertRow(a,true))) : h("p",{class:"small muted"},"No alerts right now."),
+    urgent.length>8? h("button",{class:"btn sm",type:"button",onclick:()=>{ ALV.all = !ALV.all; render(); }}, ALV.all? "Show fewer" : "Show all "+urgent.length) : null,
+    h("div",{class:"small muted"},"Calculated from each student's synced progress, scores and activity. Open a student to see every note."));
+}
+function heatmapPanel(){
+  const rows = STU.rows.filter(r=>r.p.role!=="teacher"); const keys = Object.keys(TT).filter(k=>k!=="X-Q" && rows.some(r=>((sumOf(r).types||{})[k]||{}).t));
+  if(!keys.length) return h("div",{class:"panel stack"}, h("h2",null,"Heat map: student × task type"), h("p",{class:"small muted"},"No accuracy data yet. It fills in after students check answers and their progress syncs."));
+  const cell = (c,t,title)=>{ const p = pct(c,t); return h("td",{class:"hm "+heatClass(p,t), title: title+" · "+c+"/"+t}, t? h("span",null, p+"%") : h("span",{class:"muted"},"–")); };
+  const tot = {}; keys.forEach(k=>{ tot[k] = {c:0,t:0}; rows.forEach(r=>{ const v = (sumOf(r).types||{})[k]; if(v && v.t){ tot[k].c += v.c; tot[k].t += v.t; } }); });
+  const head = h("tr",null, h("th",null,"Student"), ...keys.map(k=>h("th",{title:TT[k]},k)));
+  const body = rows.map(r=>h("tr",null, h("td",null, h("button",{class:"linklike",type:"button",onclick:()=>{ STU.sel = r; render(); window.scrollTo(0,0); }}, r.p.full_name||r.p.email)), ...keys.map(k=>{ const v = (sumOf(r).types||{})[k] || {c:0,t:0}; return cell(v.c, v.t, (r.p.full_name||r.p.email)+" · "+(TT[k]||k)); })));
+  const foot = h("tr",{class:"hm-foot"}, h("td",null,h("b",null,"Group")), ...keys.map(k=>cell(tot[k].c, tot[k].t, "Group · "+(TT[k]||k))));
+  const leg = h("div",{class:"small muted tl-legend"}, h("span",{class:"tl-c hm-4"},""), " 90%+ ", h("span",{class:"tl-c hm-3"},""), " 80–89% ", h("span",{class:"tl-c hm-2"},""), " 60–79% ", h("span",{class:"tl-c hm-1"},""), " under 60% ", h("span",{class:"tl-c hm-f"},""), " fewer than 5 answers");
+  const names = h("div",{class:"small muted"}, keys.map(k=>k+" = "+TT[k]).join(" · "));
+  return h("div",{class:"panel stack",id:"heatmap-panel"}, h("h2",null,"Heat map: student × task type"), h("div",{class:"tbl-wrap"}, h("table",{class:"format-table hm-table"}, h("thead",null,head), h("tbody",null,...body,foot))), leg, names);
+}
+function sheetBlock(r){
+  const al = stuAlerts(r), tl = timelineGrid(r);
+  return [
+    h("div",{class:"panel stack",id:"sheet-alerts"}, h("h2",null,"Suggested actions"), al.length? h("div",{class:"stack",style:"gap:10px"}, ...al.map(a=>alertRow(a,false))) : h("p",{class:"small muted"},"Nothing needs action. Keep an eye on the next sync.")),
+    h("div",{class:"stack",style:"gap:10px"}, h("h2",null,"By section"), h("div",{class:"sec-grid"}, ...SECS.map(sec=>secCard(r,sec)))),
+    h("div",{class:"panel stack",id:"sheet-timeline"}, h("h2",null,"85-day timeline ("+tl.total+" of 85 done)"), tl.node, h("h3",{class:"small",style:"margin:6px 0 0"},"Activity"), activityStrip(r))
+  ];
+}
+/*SHEET_END*/
 function viewStudents(){
   if(!(S.account && S.account.role==="teacher")) return h("main",{class:"page"}, h("div",{class:"panel stack"}, h("h1",null,"Students"), h("p",null,"This page is for the teacher. Sign in with the teacher Google account (Teacher guide → Review queue).")));
   if(STU.rows===null && !STU.loading && !STU.err) setTimeout(loadStudents,0);
@@ -8684,6 +8821,7 @@ function viewStudents(){
     return h("main",{class:"page stack",style:"gap:16px"},
       h("div",{class:"row"}, h("button",{class:"btn sm",type:"button",onclick:()=>{ STU.sel = null; render(); }},"← All students")),
       h("div",{class:"stack"}, h("div",{class:"eyebrow"}, u.role==="teacher"? "Teacher account" : "Student"), h("h1",null,u.full_name||u.email), h("div",{class:"small muted"}, u.email+" · joined "+fmtWhen(u.created_at)+" · last activity "+fmtWhen(r.last))),
+      ...(u.role==="teacher"? [] : sheetBlock(r)),
       h("div",{class:"panel stack"}, h("h2",null,"Progress"), ...rows, mocks? h("div",{class:"small muted"},"Mock-test results saved: "+mocks) : null, r.prog? h("div",{class:"small muted"},"Progress last synced "+fmtWhen(r.prog.updated_at)) : null),
       h("div",{class:"stack"}, h("h2",null,"Submitted work ("+r.subs.length+")"), r.unscored? h("p",{class:"small muted"}, r.unscored+" without your score. Add scores in Teacher guide → Review queue.") : null, r.subs.length? h("div",{class:"stack"}, ...r.subs.map(stuSubCard)) : h("p",{class:"muted"},"Nothing submitted yet.")));
   }
@@ -8691,7 +8829,7 @@ function viewStudents(){
     return h("button",{class:"tq-item",type:"button",onclick:()=>{ STU.sel = r; render(); window.scrollTo(0,0); }},
       h("span",null, h("b",null,u.full_name||u.email), h("div",{class:"small muted"}, u.email+(u.role==="teacher"?" · teacher account":""))),
       h("span",{class:"small",style:"text-align:right"}, h("div",null, r.prog? done+"/"+total+" days" : "no progress yet"), h("div",{class:"muted"}, r.subs.length+" submitted"+(r.unscored? " · "+r.unscored+" to score":"")), h("div",{class:"muted"}, fmtWhen(r.last)))); });
-  return h("main",{class:"page"}, top, STU.rows.some(r=>r.p.role!=="teacher")? groupOverview() : null, STU.rows.some(r=>r.p.role!=="teacher")? resultsPanel() : null, list.length? h("div",{class:"stack",style:"gap:8px"}, ...list) : h("p",{class:"muted"},"No students have signed in yet."));
+  return h("main",{class:"page"}, top, STU.rows.some(r=>r.p.role!=="teacher")? groupOverview() : null, STU.rows.some(r=>r.p.role!=="teacher")? alertsPanel() : null, STU.rows.some(r=>r.p.role!=="teacher")? heatmapPanel() : null, STU.rows.some(r=>r.p.role!=="teacher")? resultsPanel() : null, list.length? h("div",{class:"stack",style:"gap:8px"}, ...list) : h("p",{class:"muted"},"No students have signed in yet."));
 }
 /* ---------------- Teacher: group overview (who is stuck, who waits for a score, where the group struggles) ---------------- */
 const STALL_DAYS = 4;
@@ -11055,7 +11193,7 @@ function a11yLabel(root){
 }
 try{ new MutationObserver(()=>{ clearTimeout(a11yLabel._t); a11yLabel._t = setTimeout(()=>a11yLabel(),150); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 /* test hooks exist only when a test harness sets window.__BS_ENABLE_TEST before the page loads; nothing is exposed to students */
-if(window.__BS_ENABLE_TEST) window.__BS_TEST = {dayOverride, isUnlocked, modOpen, modCalc, loadGrants, setACC:c=>{ ACC = Object.assign({}, ACC_DEFAULT, c); }, getACC:()=>ACC, viewHash, parseHash, blkKey, buildCW, ssPost, ssGet, signedIn, syncNow, loadStudents, go, simOpen, simPlan, simLockText, getAcc:()=>ACC, setAcc:o=>{ ACC = Object.assign({}, ACC_DEFAULT, o||{}); }, rubricFor, aiNum, gapInfo, wordsOf, alignWords, whyBlock, repeatReport, reportFor, ctxLine, resultRows, resultStats, rowStatus, resultsPanel, fbCard, stuSubCard, STU, RESV, fs1, adoptSession, signOutGoogle, restoreProgress, syncLabel, syncDirty, S:()=>S, dayReqs, typingSeries, SYNC, timers:{clear(){ clearTimeout(_syncT); clearTimeout(_retryT); }}, save};
+if(window.__BS_ENABLE_TEST) window.__BS_TEST = {stuAlerts, dayCells, heatClass, progressSummary, dayOverride, isUnlocked, modOpen, modCalc, loadGrants, setACC:c=>{ ACC = Object.assign({}, ACC_DEFAULT, c); }, getACC:()=>ACC, viewHash, parseHash, blkKey, buildCW, ssPost, ssGet, signedIn, syncNow, loadStudents, go, simOpen, simPlan, simLockText, getAcc:()=>ACC, setAcc:o=>{ ACC = Object.assign({}, ACC_DEFAULT, o||{}); }, rubricFor, aiNum, gapInfo, wordsOf, alignWords, whyBlock, repeatReport, reportFor, ctxLine, resultRows, resultStats, rowStatus, resultsPanel, fbCard, stuSubCard, STU, RESV, fs1, adoptSession, signOutGoogle, restoreProgress, syncLabel, syncDirty, S:()=>S, dayReqs, typingSeries, SYNC, timers:{clear(){ clearTimeout(_syncT); clearTimeout(_retryT); }}, save};
 })();
 
 </script>

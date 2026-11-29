@@ -42,3 +42,8 @@ Every AI score now comes with a short explanation, for the student and for the t
 
 ## Test Simulator: manual open/close per test
 Teacher panel (Module switches) has a "Test Simulator" block: each of the 15 tests cycles usual rule -> open (✓) -> closed (🔒). Stored in `app_settings.access.sim` (`{"<n>":"open"|"locked"}`), published with "Save and publish for all students". Open overrides a closed module and the day rule; closed blocks everyone; teacher preview always opens. Tests: `tests/test_simaccess.py`.
+
+## Student sheet, heat map, alerts and 85-day timeline (teacher, Students tab)
+- Group view: "Alerts and suggested actions" (`stuAlerts`, rules: not started, no activity 4+ days, a finished day under 80%, task type under 60% with 10+ answers, scores waiting 2+ days, AI vs teacher gap, falling scores, low typing, finished) with a "Copy message" button, and the student × task-type heat map (`heatmapPanel`).
+- Student sheet: suggested actions, one card per section, 85-day timeline (5 sections × 17 days coloured by accuracy, next day marked) and an 8-week activity strip. Code block: `/*SHEET_START*/ … /*SHEET_END*/` in index.html.
+- `progress.summary` gains `dd` (done date per day) and `da` (correct/total per day). Students who have not synced since this version are shown "in order" with a note. Tests: `tests/test_sheet.py`.
