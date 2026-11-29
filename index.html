@@ -8692,7 +8692,7 @@ function stuSubCard(x){
   if(x.prompt) parts.push(h("details",null, h("summary",{class:"small muted",style:"cursor:pointer"},"Task prompt"), h("p",{class:"small",style:"white-space:pre-wrap"}, x.prompt)));
   if(x.response_text) parts.push(h("p",{style:"white-space:pre-wrap;margin:6px 0"}, x.response_text));
   if(x.audio_path){ parts.push(audio); audio.append(h("button",{class:"btn sm",type:"button",onclick:async(ev)=>{ ev.target.disabled = true; try{ const sg = await SB.storage.from("recordings").createSignedUrl(x.audio_path, 3600); if(sg.error) throw sg.error; audio.innerHTML = ""; audio.append(h("audio",{controls:"",src:sg.data.signedUrl,style:"width:100%"})); }catch(e){ ev.target.disabled = false; toast(sbErr(e)); } }},"Load recording")); }
-  const itm = {task:x.task, ai:x.ai_result, fb:x.ai_feedback||null, trub:x.teacher_rubric||null, transcript:x.response_text, prompt:x.prompt}; const rep = reportFor(itm), rrep = rubricReport(itm);
+  const itm = {task:x.task, ai:x.ai_result, fb:x.ai_feedback||null, trub:x.teacher_rubric||null, tscore:x.teacher_score==null? "" : x.teacher_score, transcript:x.response_text, prompt:x.prompt}; const rep = reportFor(itm), rrep = rubricReport(itm);
   if(rep || rrep) parts.push(h("details",null, h("summary",{class:"small muted",style:"cursor:pointer"},"Why this score"), h("div",{class:"stack",style:"gap:10px"}, rep, rrep)));
   parts.push(h("div",{class:"row small",style:"gap:12px;flex-wrap:wrap"},
     h("span",{class:"pill"+(ai&&!ai.err&&ai.score?"":" warn")}, ai&&ai.err? "AI: not scored" : ai&&ai.score? "AI "+ai.score+"/5"+(ai.band? " · Band ≈ "+ai.band : "") : "AI: in the queue"),
@@ -9523,87 +9523,127 @@ function resultsPanel(){
     h("div",{class:"small muted"},"Positive difference: the AI scored higher than you. Reading and Listening are scored by correct answers. Writing and Speaking are scored 0 to 5. Fewer than 5 answers is marked “few data”. Click a row to open the student."));
 }
 /*SCOREREPORT_END*/
+/* ---------------- ETS-aligned scoring guide (paraphrased) ----------------
+   Source: ETS, TOEFL iBT Writing and Speaking Scoring Guides (https://www.ets.org/toefl, test overview PDF).
+   ETS gives each response ONE holistic score from 0 to 5 by choosing the level whose description fits best.
+   The categories below are the features ETS describes inside every level; they are read together, not scored separately or averaged.
+   Where ETS does not describe a category at a level, the text says so instead of inventing one. */
+BS.ets = (function(){
+  const NA = "ETS does not describe this separately at this level; judge it inside the overall level.";
+  const names = {5:"Fully successful",4:"Generally successful",3:"Partially successful",2:"Mostly unsuccessful",1:"Unsuccessful",0:"No credit"};
+  const zeroW = "Blank, off topic, not in English, copied entirely from the prompt, or random keystrokes.";
+  return {
+    names, url:"https://www.ets.org/pdfs/toefl/toefl-ibt-test-overview.pdf",
+    email:{title:"Write an Email", overall:{5:"A clear, effective email that does the task, with consistent control of the language.",4:"Mostly effective and easy to understand; the language is adequate for the task.",3:"Generally does the task, but language limits keep parts of the message from being fully clear and effective.",2:"Attempts the task but is mostly ineffective; the message may be hard to interpret.",1:"An ineffective attempt; the message is so limited it is close to unintelligible.",0:zeroW},
+      cats:[
+        {id:"Elaboration", name:"Elaboration", levels:{5:"Development effectively supports the purpose of the email.",4:"Development adequately supports the purpose.",3:"Development only partly supports the purpose.",2:"Development is limited or partly irrelevant.",1:"Very little development. Original language is minimal; coherent language is mostly borrowed from the prompt.",0:zeroW}},
+        {id:"Syntax", name:"Word choice and syntax", levels:{5:"Precise, idiomatic vocabulary and a variety of sentence structures.",4:"Appropriate vocabulary and some variety in sentence structures.",3:"A moderate range of vocabulary and sentence structures.",2:"Some connected sentences, but a limited range of vocabulary and structures.",1:"Telegraphic: short, disconnected phrases and a very limited vocabulary.",0:zeroW}},
+        {id:"Social", name:"Social conventions", levels:{5:"Politeness, register and organization are consistently appropriate, including when making requests, refusing or criticizing.",4:"Conventions are mostly appropriate.",3:"Noticeable lapses in idiomatic and social conventions.",2:NA,1:NA,0:zeroW}},
+        {id:"Accuracy", name:"Accuracy", levels:{5:"Grammar and vocabulary errors are almost absent, apart from what a competent writer makes under time pressure. Common typos are acceptable.",4:"Few grammatical or vocabulary errors.",3:"Noticeable errors in sentence structure and word forms.",2:"Errors build up in sentence structure and language use.",1:"Frequent, serious errors in language use.",0:zeroW}}]},
+    discussion:{title:"Write for an Academic Discussion", overall:{5:"A relevant, very clearly expressed contribution to the discussion, with consistent control of the language.",4:"A relevant contribution that is easy to understand; the writer's ideas come through.",3:"Mostly relevant and mostly understandable, with some language facility.",2:"Attempts to contribute, but language limits make the ideas hard to follow.",1:"An ineffective attempt; language prevents the writer from expressing ideas.",0:zeroW},
+      cats:[
+        {id:"Elaboration", name:"Elaboration", levels:{5:"Explanations, examples or details are relevant and well developed.",4:"Explanations, examples or details are relevant and adequately developed.",3:"Some details, examples or explanations are missing, unclear or irrelevant.",2:"Ideas are poorly developed or only partly relevant.",1:"Words and phrases suggest an attempt, but few or no coherent ideas. Coherent language is mostly borrowed from the prompt.",0:zeroW}},
+        {id:"Syntax", name:"Word choice and syntax", levels:{5:"A variety of structures and precise, idiomatic vocabulary.",4:"Appropriate vocabulary and some variety in structures.",3:"Some variety in structures and a moderate vocabulary range.",2:"A limited range of vocabulary and structures.",1:"A severely limited range of vocabulary and structures.",0:zeroW}},
+        {id:"Accuracy", name:"Accuracy", levels:{5:"Grammar and vocabulary errors are almost absent, apart from what a competent writer makes under time pressure. Common typos are acceptable.",4:"Few grammatical or vocabulary errors.",3:"Noticeable errors in word forms, sentence structure or idiomatic use.",2:"Errors build up in word forms, sentence structure and language use.",1:"Serious, frequent errors in language use.",0:zeroW}}]},
+    interview:{title:"Take an Interview", overall:{5:"Fully answers the question; clear and fluent.",4:"Answers the question; language facility is adequate for the task.",3:"Answers the question with limited elaboration or clarity.",2:"Only minimally connected to the question.",1:"An unsuccessful attempt; very limited control of the language.",0:"No response, unintelligible, or unrelated to the question."},
+      cats:[
+        {id:"Elaboration", name:"Topic and elaboration", levels:{5:"Fully on topic, clear, fluent and well developed.",4:"On topic and developed, but may lack strong linking between sentences.",3:"Generally on topic, but elaboration is limited.",2:"Little relevant elaboration; mostly repeats the wording of the question.",1:"Only vaguely connected to the question.",0:"No response, or content unrelated to the question (including “I don't know”)."}},
+        {id:"Pace", name:"Pace and pausing", levels:{5:"A natural conversational pace with appropriate pauses.",4:"A generally good pace; some pauses that barely affect the flow.",3:"A choppy pace with frequent or long pauses and many fillers.",2:NA,1:NA,0:NA}},
+        {id:"Intelligibility", name:"Pronunciation, rhythm and intonation", levels:{5:"Easy to understand; rhythm and intonation help carry the meaning.",4:"Not an obstacle to meaning, though a few words take a little effort.",3:"Word-level or stress errors sometimes affect understanding.",2:"Hard to work out the intended meaning.",1:"Mostly unintelligible.",0:"Entirely unintelligible, or no English."}},
+        {id:"Language", name:"Grammar and vocabulary", levels:{5:"An accurate, varied range that allows precise meaning.",4:"Adequate for conveying general meaning most of the time.",3:"A limited range and accuracy that noticeably reduce clarity.",2:"A very limited range.",1:"Mostly isolated words or phrases.",0:"No English."}}]},
+    repeat:{title:"Listen and Repeat", overall:{5:"Exact repetition of the sentence, fully intelligible.",4:"Captures the meaning with minor differences; mostly clear.",3:"A complete sentence with most of the content, but the meaning is not fully captured; occasionally hard to understand.",2:"Large parts missing or inaccurate; hard for an unfamiliar listener to follow.",1:"Only a few words; mostly unclear.",0:"No response, no English, or unrelated to the sentence."},
+      cats:[
+        {id:"Accuracy", name:"Accuracy of repetition", levels:{5:"Exact repetition of the sentence.",4:"Meaning is captured with minor differences: a missing or swapped small word, a related word for a content word, a wrong ending, or two words swapped. Self-corrections are fine if the response still succeeds.",3:"Still a complete sentence with most of the content, but several small words or one or more content words are missing or changed, so the meaning is not fully captured.",2:"Large portions are missing. The speaker may repeat the opening, then trail off or add wrong content.",1:"Only a few words; most of the sentence is missing.",0:"No response, no English, or unrelated content."}},
+        {id:"Intelligibility", name:"Intelligibility", levels:{5:"Fully intelligible.",4:"Mostly clear, with one or two words unclear because of pronunciation.",3:"Occasionally hard to understand because of struggling over words or running words together.",2:"Hard for an unfamiliar listener to follow.",1:"Mostly unintelligible.",0:"Entirely unintelligible."}}]}
+  };
+})();
 /*RUBRIC_START*/
-/* ---------------- Rubric scoring: the teacher scores criterion by criterion; AI and teacher share the same rubrics (BS.rubrics) ---------------- */
-function rubIdFor(task){ const id = rubricFor(task); return id && BS.rubrics[id]? id : null; }
-function trubScores(it){ const t = it && it.trub; return t && typeof t==="object" && t.scores && typeof t.scores==="object"? t.scores : null; }
+/* ---------------- ETS scoring guide: ONE overall level 0 to 5 per response (BS.ets). The categories are a diagnostic, never averaged. ---------------- */
+function rubIdFor(task){ const id = rubricFor(task); return id && BS.ets[id]? id : null; }
+function trubCats(it){ const t = it && it.trub; return t && typeof t==="object" && t.v===2 && t.cats && typeof t.cats==="object"? t.cats : null; }
+function etsLvl(v){ const n = Number(v); return v==null || v==="" || isNaN(n) || n<0 || n>5? null : Math.floor(n); }
+function aiLevel(it){ const fb = it && it.fb; if(fb && typeof fb==="object" && fb.level!=null && etsLvl(fb.level)!=null) return etsLvl(fb.level); const s = it ? aiNum(it) : null; return s==null? null : etsLvl(Math.round(s)); }
 function critRows(it){
   const rid = rubIdFor(it && it.task); if(!rid) return [];
-  const rb = BS.rubrics[rid], fb = it.fb && typeof it.fb==="object"? it.fb : null, list = fb && Array.isArray(fb.criteria)? fb.criteria : [], ts = trubScores(it);
-  const ok = v => v!=null && !isNaN(v) && v>=0 && v<=5? v : null;
-  return rb.criteria.map(def=>{
-    const c = list.find(x=>x && (String(x.id||"").toLowerCase()===String(def.id).toLowerCase() || String(x.label||"").toLowerCase()===String(def.name).toLowerCase()));
-    return {def, ai: ok(c? numScore(c.score) : null), te: ok(ts && ts[def.id]!=null? numScore(ts[def.id]) : null), note: c && c.note? String(c.note) : ""};
+  const fb = it.fb && typeof it.fb==="object"? it.fb : null, list = fb && Array.isArray(fb.criteria)? fb.criteria : [], tc = trubCats(it), low = x=>String(x||"").toLowerCase();
+  return BS.ets[rid].cats.map(def=>{
+    const c = list.find(x=>x && (low(x.id)===low(def.id) || low(x.label)===low(def.name)));
+    return {def, ai: etsLvl(c? numScore(c.score) : null), te: etsLvl(tc && tc[def.id]!=null? tc[def.id] : null), note: c && c.note? String(c.note) : ""};
   });
 }
-/* AI criteria the rubric has no row for (older notes use other names): the older bars keep showing them */
-function aiCritUnmatched(it){ const rid = rubIdFor(it && it.task), fb = it && it.fb; if(!rid || !fb || !Array.isArray(fb.criteria)) return []; const rb = BS.rubrics[rid];
-  return fb.criteria.filter(c=>c && !rb.criteria.some(def=>String(c.id||"").toLowerCase()===String(def.id).toLowerCase() || String(c.label||"").toLowerCase()===String(def.name).toLowerCase())); }
-function levelText(def, s){ const f = Math.floor(s), lv = def.levels || {}; return {f, half: s%1>=0.5, cur: lv[f] || "", nxt: f<5? (lv[f+1] || "") : ""}; }
+/* AI criteria with no ETS category (older notes use other names): the older bars keep showing them */
+function aiCritUnmatched(it){ const rid = rubIdFor(it && it.task), fb = it && it.fb; if(!rid || !fb || !Array.isArray(fb.criteria)) return []; const low = x=>String(x||"").toLowerCase();
+  return fb.criteria.filter(c=>c && !BS.ets[rid].cats.some(def=>low(c.id)===low(def.id) || low(c.label)===low(def.name))); }
+function etsText(def, s){ const f = etsLvl(s); return {f, cur: f==null? "" : (def.levels[f]||""), nxt: f==null || f>=5? "" : (def.levels[f+1]||"")}; }
+function etsName(v){ return v==null? "" : BS.ets.names[v]; }
 function rubricReport(it){
-  const rows = critRows(it).filter(r=>r.ai!=null || r.te!=null); if(!rows.length) return null;
-  const avgOf = k=>{ const v = rows.map(r=>r[k]); return v.every(x=>x!=null)? roundHalf(v.reduce((a,x)=>a+x,0)/v.length) : null; };
-  const cell = v=>v==null? h("span",{class:"small muted"},"–") : h("div",{class:"rr-cell"}, h("span",{class:"rr-v"}, fs1(v)), h("div",{class:"meter"+(v<3?" red":"")}, h("i",{style:"width:"+(v*20)+"%"})));
-  const lowest = rows.reduce((m,r)=>{ const s = r.te!=null? r.te : r.ai; return (m==null || s<m.s)? {s, r} : m; }, null).r;
+  const rid = rubIdFor(it && it.task); if(!rid) return null; const E = BS.ets[rid];
+  const rows = critRows(it).filter(r=>r.ai!=null || r.te!=null), aiL = aiLevel(it), teL = it && it.tscore!=null && it.tscore!=="" ? etsLvl(numScore(it.tscore)) : null;
+  if(!rows.length && teL==null) return null;
+  const cell = v=>v==null? h("span",{class:"small muted"},"–") : h("div",{class:"rr-cell"}, h("span",{class:"rr-v"}, String(v)), h("div",{class:"meter"+(v<3?" red":"")}, h("i",{style:"width:"+(v*20)+"%"})));
+  const ref = teL!=null? teL : aiL, who = teL!=null? "Your teacher" : "AI";
+  const over = ref==null? null : h("div",{class:"sc-lv rr-over"}, h("div",{class:"small muted"}, who+": level "+ref+", "+etsName(ref)), h("div",{class:"small"}, E.overall[ref]), ref<5? h("div",{class:"small muted",style:"margin-top:4px"}, "Level "+(ref+1)+": "+E.overall[ref+1]) : null);
+  const lowest = rows.length? rows.reduce((m,r)=>{ const s = r.te!=null? r.te : r.ai; return (m==null || s<m.s)? {s, r} : m; }, null).r : null;
   const items = rows.map(r=>{
-    const ref = r.te!=null? r.te : r.ai, lt = levelText(r.def, ref), who = r.te!=null? "Your teacher" : "AI";
+    const rf = r.te!=null? r.te : r.ai, lt = etsText(r.def, rf), w = r.te!=null? "Your teacher" : "AI";
     return h("details",{class:"rr-item",open: r===lowest? "" : null, "data-crit":r.def.id},
       h("summary",{class:"rr-row"}, h("span",{class:"rr-name"}, r.def.name), cell(r.ai), cell(r.te)),
       h("div",{class:"stack rr-body",style:"gap:6px"},
-        h("div",{class:"sc-lv"}, h("div",{class:"small muted"}, who+": level "+lt.f+(lt.half? " reached, part of "+(lt.f+1) : " reached")), h("div",{class:"small"}, lt.cur)),
-        lt.nxt? h("div",{class:"sc-lv next"}, h("div",{class:"small muted"}, "To reach level "+(lt.f+1)), h("div",{class:"small"}, lt.nxt)) : null,
+        h("div",{class:"sc-lv"}, h("div",{class:"small muted"}, w+": level "+lt.f+", "+etsName(lt.f)), h("div",{class:"small"}, lt.cur)),
+        lt.nxt? h("div",{class:"sc-lv next"}, h("div",{class:"small muted"}, "Level "+(lt.f+1)+", "+etsName(lt.f+1)), h("div",{class:"small"}, lt.nxt)) : null,
         r.note? h("div",{class:"small muted"}, "AI note: "+r.note) : null));
   });
-  const aiAvg = avgOf("ai"), teAvg = avgOf("te"), noAi = rows.filter(r=>r.ai==null).map(r=>r.def.name);
+  const noAi = rows.filter(r=>r.ai==null).map(r=>r.def.name);
   return h("div",{class:"rubric-report stack",style:"gap:8px"},
-    h("div",{class:"row",style:"justify-content:space-between;align-items:baseline"}, h("b",null,"Rubric report"), h("span",{class:"small muted"},"Tap a criterion for the level descriptions")),
-    h("div",{class:"rr-row rr-head small muted"}, h("span",null,"Criterion"), h("span",null,"AI"), h("span",null,"Teacher")),
+    h("div",{class:"row",style:"justify-content:space-between;align-items:baseline"}, h("b",null,"Scoring-guide report"), h("span",{class:"small muted"},"Based on the ETS "+E.title+" scoring guide")),
+    h("div",{class:"rr-row small muted rr-head"}, h("span",null,"Overall level"), h("span",null, aiL==null? "AI –" : "AI "+aiL), h("span",null, teL==null? "Teacher –" : "Teacher "+teL)),
+    over,
+    rows.length? h("div",{class:"rr-row rr-head small muted"}, h("span",null,"Category"), h("span",null,"AI"), h("span",null,"Teacher")) : null,
     ...items,
-    h("div",{class:"rr-row rr-avg small"}, h("b",null,"Average of criteria"), h("span",null, aiAvg==null? "–" : fs1(aiAvg)), h("span",null, teAvg==null? "–" : fs1(teAvg))),
-    noAi.length && rows.some(r=>r.ai!=null)? h("div",{class:"small muted"},"Judged by your teacher from the recording: "+noAi.join(", ")+".") : null);
+    h("div",{class:"small muted"},"ETS gives each response one overall level. The categories show where to improve; they are not averaged."+(noAi.length && rows.some(r=>r.ai!=null)? " Judged by your teacher from the recording: "+noAi.join(", ")+"." : "")+" "),
+    h("a",{class:"small",href:BS.ets.url,target:"_blank",rel:"noopener"},"Official ETS scoring guides"));
 }
-/* teacher side: one row per criterion with the level buttons, the descriptions and a ½ toggle; fills the overall score */
+/* teacher side: pick the overall ETS level (fills the score), then optionally the level of each category as a diagnostic */
 function rubricScorer(it, sp, onChange){
   const rid = rubIdFor(it.task); if(!rid) return null;
-  const rb = BS.rubrics[rid], rows = critRows(it), base = {}, half = {};
-  rows.forEach(r=>{ if(r.te!=null){ base[r.def.id] = Math.floor(r.te); half[r.def.id] = r.te%1>=0.5; } });
-  const val = id=>base[id]==null? null : base[id] + (half[id] && base[id]<5? 0.5 : 0);
-  const avgOut = h("div",{class:"small",id:"tq-rub-avg",role:"status"});
+  const E = BS.ets[rid], rows = critRows(it), aiL = aiLevel(it), cat = {}; let overall = etsLvl(numScore(sp.value));
+  rows.forEach(r=>{ if(r.te!=null) cat[r.def.id] = r.te; });
+  const oDesc = h("div",{class:"small rub-desc",id:"tq-rub-overall",role:"status"});
+  const oBtns = [0,1,2,3,4,5].map(v=>h("button",{class:"rub-opt",type:"button",id:"rs-L-"+v,"data-v":String(v),onclick:()=>{ overall = v; sp.value = String(v); paintO(); onChange && onChange(); }}, h("b",null,String(v)), BS.ets.names[v]));
+  function paintO(){ overall = etsLvl(numScore(sp.value));
+    oBtns.forEach(x=>{ const on = overall===Number(x.dataset.v); x.classList.toggle("sel", on); x.setAttribute("aria-pressed", on? "true":"false"); });
+    oDesc.textContent = overall==null? "Choose the level that best fits the whole response. ETS reads all the categories together." : "Level "+overall+", "+etsName(overall)+": "+E.overall[overall]; }
+  sp.addEventListener("input", paintO);
   const refs = {};
-  function recalc(){
-    const ids = rb.criteria.map(c=>c.id), got = ids.filter(i=>val(i)!=null);
-    if(got.length===ids.length){ const a = ids.reduce((s,i)=>s+val(i),0)/ids.length; avgOut.textContent = "Average of "+ids.length+" criteria: "+(Math.round(a*100)/100)+" → suggested score "+fs1(a); sp.value = fs1(a); onChange && onChange(); }
-    else avgOut.textContent = got.length? "Score every criterion to get the average ("+got.length+" of "+ids.length+")." : "Score each criterion, or type one overall score below.";
-  }
-  function paint(def){
-    const f = refs[def.id], b = base[def.id], v = val(def.id);
+  function paint(def){ const f = refs[def.id], b = cat[def.id];
     f.btns.forEach(x=>{ const on = b===Number(x.dataset.v); x.classList.toggle("sel", on); x.setAttribute("aria-pressed", on? "true":"false"); });
-    f.half.classList.toggle("sel", !!half[def.id] && b!=null && b<5); f.half.disabled = b==null || b>=5; f.half.setAttribute("aria-pressed", f.half.classList.contains("sel")? "true":"false");
-    if(b==null){ f.desc.textContent = "Choose the level that best matches the response."; f.nxt.textContent = ""; f.out.textContent = ""; return; }
-    const lt = levelText(def, v); f.desc.textContent = "Level "+b+": "+lt.cur; f.nxt.textContent = lt.nxt? (lt.half? "Also meets part of level "+(b+1)+": " : "Level "+(b+1)+" would need: ")+lt.nxt : ""; f.out.textContent = fs1(v);
-  }
+    if(b==null){ f.desc.textContent = "Optional: choose the level this category reaches."; f.nxt.textContent = ""; return; }
+    const lt = etsText(def, b); f.desc.textContent = "Level "+b+": "+lt.cur; f.nxt.textContent = lt.nxt? "Level "+(b+1)+": "+lt.nxt : ""; }
   const crit = rows.map(r=>{
     const def = r.def, f = refs[def.id] = {};
-    f.desc = h("div",{class:"small rub-desc"}); f.nxt = h("div",{class:"small muted"}); f.out = h("b",{class:"mono"});
-    f.btns = def.scale.map(v=>h("button",{class:"rub-opt",type:"button",id:"rs-"+def.id+"-"+v,"data-v":String(v),onclick:()=>{ base[def.id] = v; if(v>=5) half[def.id] = false; paint(def); recalc(); }}, h("b",null,String(v)), def.short[v]));
-    f.half = h("button",{class:"btn sm",type:"button",id:"rs-"+def.id+"-half",onclick:()=>{ half[def.id] = !half[def.id]; paint(def); recalc(); }}, "+ ½");
+    f.desc = h("div",{class:"small rub-desc"}); f.nxt = h("div",{class:"small muted"});
+    f.btns = [0,1,2,3,4,5].map(v=>h("button",{class:"rub-opt",type:"button",id:"rs-"+def.id+"-"+v,"data-v":String(v),onclick:()=>{ cat[def.id] = v; paint(def); }}, h("b",null,String(v))));
     return h("div",{class:"rub-row","data-crit":def.id},
-      h("div",{class:"row",style:"justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"}, h("h4",{style:"margin:0"}, def.name), h("span",{class:"small muted"}, r.ai!=null? "AI: "+fs1(r.ai)+"  " : "AI: not judged  ", f.out)),
-      h("div",{class:"rub-scale"+(def.scale.length===5?" five":"")}, ...f.btns), h("div",{class:"row",style:"gap:8px;align-items:center"}, f.half), f.desc, f.nxt);
+      h("div",{class:"row",style:"justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"}, h("h4",{style:"margin:0"}, def.name), h("span",{class:"small muted"}, r.ai!=null? "AI: "+r.ai : "AI: not judged")),
+      h("div",{class:"rub-scale"}, ...f.btns), f.desc, f.nxt);
   });
-  rows.forEach(r=>paint(r.def));
-  const fromAi = rows.some(r=>r.ai!=null)? h("button",{class:"btn sm",type:"button",id:"rs-from-ai",onclick:()=>{ rows.forEach(r=>{ if(r.ai!=null){ base[r.def.id] = Math.floor(r.ai); half[r.def.id] = r.ai%1>=0.5; paint(r.def); } }); recalc(); }},"Start from the AI scores") : null;
-  const node = h("div",{class:"stack",style:"gap:10px",id:"tq-rubric"}, h("div",{class:"row",style:"justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"}, h("b",null,"Score by rubric"), fromAi), h("div",{class:"small muted"},"Pick the level that fits best. Use + ½ when the response fully meets that level and clearly meets part of the next."), ...crit, avgOut,
-    h("div",{class:"small muted"},"Full rubric tables: Guides → Rubrics. Your overall score is the average rounded to the nearest 0.5; you can still change it below."));
-  recalc();
+  rows.forEach(r=>paint(r.def)); paintO();
+  const fromAi = (aiL!=null || rows.some(r=>r.ai!=null))? h("button",{class:"btn sm",type:"button",id:"rs-from-ai",onclick:()=>{ if(aiL!=null){ sp.value = String(aiL); paintO(); onChange && onChange(); } rows.forEach(r=>{ if(r.ai!=null){ cat[r.def.id] = r.ai; paint(r.def); } }); }},"Start from the AI levels") : null;
+  const node = h("div",{class:"stack",style:"gap:10px",id:"tq-rubric"},
+    h("div",{class:"row",style:"justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"}, h("b",null,"Score with the ETS scoring guide ("+E.title+")"), fromAi),
+    h("div",{class:"small muted"}, "ETS gives one whole level from 0 to 5"+(aiL!=null? " (AI suggests "+aiL+")" : "")+". A .5 in the score box is only the course's practice convention, not an ETS score."),
+    h("div",{class:"rub-scale"}, ...oBtns), oDesc,
+    h("div",{class:"small muted"},"Then, if you want the student to see where to improve, mark the level of each category. These are not averaged and do not change the overall level."),
+    ...crit,
+    h("div",{class:"small muted"},h("a",{href:BS.ets.url,target:"_blank",rel:"noopener"},"Official ETS scoring guides")," · descriptions are paraphrased."));
   return {node, rid,
-    read(){ const s = {}; rb.criteria.forEach(c=>{ const v = val(c.id); if(v!=null) s[c.id] = v; }); return s; },
-    state(){ const n = Object.keys(this.read()).length; return n===0? "none" : n===rb.criteria.length? "all" : "some"; }};
+    read(){ const s = {}; E.cats.forEach(c=>{ if(cat[c.id]!=null) s[c.id] = cat[c.id]; }); return s; },
+    state(){ return Object.keys(this.read()).length? "all" : "none"; }};
 }
 function cleanRubric(r){
-  if(!r || !BS.rubrics[r.rid]) return null; const out = {};
-  BS.rubrics[r.rid].criteria.forEach(c=>{ const v = Number(r.scores && r.scores[c.id]); if(r.scores && r.scores[c.id]!=null && v>=0 && v<=5) out[c.id] = Math.round(v*2)/2; });
-  return Object.keys(out).length===BS.rubrics[r.rid].criteria.length? {v:1, rid:r.rid, scores:out} : null;
+  if(!r || !BS.ets[r.rid]) return null; const lv = etsLvl(r.level); if(lv==null) return null; const cats = {};
+  BS.ets[r.rid].cats.forEach(c=>{ const v = r.cats && r.cats[c.id]; if(v!=null && etsLvl(v)!=null) cats[c.id] = etsLvl(v); });
+  return Object.keys(cats).length? {v:2, rid:r.rid, level:lv, cats} : null;
 }
 /*RUBRIC_END*/
 function fbDetail(it){
@@ -9667,8 +9707,8 @@ function teacherReview(){
     const note = h("textarea",{class:"textarea",id:"tq-note",style:"min-height:80px",placeholder:"Note to the student (optional)"}); note.value = it.tnote||"";
     const scorer = rubricScorer(it, sp, upd);
     const saveB = h("button",{class:"btn red",type:"button"},"Publish to student");
-    const agree = ai&&ai.score&&!isNaN(Number(ai.score))? h("button",{class:"btn",type:"button",onclick:()=>{ sp.value = fs1(ai.score); upd(); }},"Agree with AI") : null;
-    saveB.addEventListener("click", async ()=>{ const pv = numScore(sp.value); if(pv==null || pv<0 || pv>5){ toast("Enter a score from 0 to 5."); return; } const pick = Math.round(pv*2)/2; const st = scorer? scorer.state() : "none"; if(st==="some"){ toast("Score every criterion, or clear the rubric scores and use one overall score."); return; } const rub = st==="all"? {rid:scorer.rid, scores:scorer.read()} : null; saveB.disabled = true; try{ const out = await ssPost({action:"teacherScore", row:it.row, score:pick, note:note.value, rubric:rub}); it.tscore = pick; it.tnote = note.value; if(out && out.rubric) it.trub = out.rubric; toast(out && out.rubricLost? "Published. The criterion scores were not saved: the database update for rubric scores is pending." : "Published."); items = items.filter(x=>x!==it || showAll.checked); sel = null; drawQ(); drawD(); status.textContent = items.length+" to review"; }catch(e){ toast(e.message); } finally{ saveB.disabled = false; } });
+    const agree = ai&&ai.score&&!isNaN(Number(ai.score))? h("button",{class:"btn",type:"button",onclick:()=>{ sp.value = fs1(ai.score); sp.dispatchEvent(new Event("input")); upd(); }},"Agree with AI") : null;
+    saveB.addEventListener("click", async ()=>{ const pv = numScore(sp.value); if(pv==null || pv<0 || pv>5){ toast("Enter a score from 0 to 5."); return; } const pick = Math.round(pv*2)/2; const st = scorer? scorer.state() : "none"; const rub = st==="all"? {rid:scorer.rid, level:Math.floor(pick), cats:scorer.read()} : null; saveB.disabled = true; try{ const out = await ssPost({action:"teacherScore", row:it.row, score:pick, note:note.value, rubric:rub}); it.tscore = pick; it.tnote = note.value; if(out && out.rubric) it.trub = out.rubric; toast(out && out.rubricLost? "Published. The category levels were not saved: the database update for rubric scores is pending." : "Published."); items = items.filter(x=>x!==it || showAll.checked); sel = null; drawQ(); drawD(); status.textContent = items.length+" to review"; }catch(e){ toast(e.message); } finally{ saveB.disabled = false; } });
     detail.append(h("div",{class:"panel stack"},
       h("div",{class:"eyebrow"}, it.section+(it.day?" · Day "+it.day:"")+" · "+it.task+" · "+new Date(it.time).toLocaleString()), h("h2",null, it.name),
       it.prompt? h("div",{class:"small"}, h("b",null,"Task: "), it.prompt) : null,
