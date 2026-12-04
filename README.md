@@ -1,6 +1,6 @@
 # StratSix – iBT
 
-TOEFL iBT (2026 format) preparation course: five 17-day modules (Reading, Listening, Writing I, Writing II, Speaking = 85 days), a 15-test simulator, narrated grammar tutorials, on-site speaking recording with transcripts, and AI + teacher feedback.
+TOEFL iBT (2026 format) preparation course: five 17-day modules (Reading, Listening, Writing I, Writing II, Speaking = 85 days), a 23-test simulator, narrated grammar tutorials, on-site speaking recording with transcripts, and AI + teacher feedback.
 
 Live site: https://hadbmmain-a11y.github.io/StratSix/
 
@@ -53,3 +53,6 @@ Teacher panel (Module switches) has a "Test Simulator" block: each of the 15 tes
 - Review queue: for Write an Email, Academic Discussion, Interview and Listen and Repeat the teacher picks ONE overall ETS level (0 to 5: Fully, Generally, Partially, Mostly unsuccessful, Unsuccessful, No credit) with the ETS description shown; this fills the score box. Optionally the teacher marks the level of each ETS category (Email: elaboration, word choice and syntax, social conventions, accuracy; Discussion: the same without social conventions; Interview: topic and elaboration, pace and pausing, pronunciation/rhythm/intonation, grammar and vocabulary; Listen and Repeat: accuracy of repetition, intelligibility). Categories are a diagnostic: they are NOT averaged and do not change the score. A .5 in the score box is only the course's practice convention. The guide text is in `BS.ets` (paraphrased from the ETS scoring guides; links to the official PDFs). Where ETS does not describe a category at a level the text says so.
 - Stored in `submissions.teacher_rubric` (`{v:2, rid, level, cats:{<category id>: n}}`); migration `supabase/migrations/20261129_b4_teacher_rubric_scores.sql` (additive; the guard trigger clears it for students). If the column does not exist yet the app falls back (TRCOL flag) and still publishes the overall score.
 - "Scoring-guide report" (student feedback card and teacher student sheet): overall level for AI and teacher with the ETS name and description, then per category AI level, teacher level, description of the level reached and of the next one. AI categories are matched by id or name, so the AI task text must use the ETS ids (`claude/ai-scoring-task-v3.md`). The AI does not judge pace or pronunciation from a transcript. Tests: `tests/test_rubric.py`.
+
+## Content ported from BandSix (Dec 2026)
+Listening Extra Hard Sets Days 6–16, Listening daily vocabulary Days 2–16, optional Reading C2 extra sets Days 9–15 and simulator Tests 16–23 (Mock 3 after Day 16, Mock 4 after Day 17). Listening days finished before `HARD616_FROM` are not locked again by the new sets. Source script: `tools/bandsix_port/port.py` (run once). Tests: `tests/test_port.py`.

@@ -92,7 +92,7 @@ async def main():
         # ---------- teacher switches ----------
         page, errs = await open_page(br, 'teacher', dbx={"profiles":PROF, "progress":[], "submissions":[]})
         await page.evaluate("window.__BS_TEST.go({name:'teacher'})"); await page.wait_for_selector("#sim-switch", timeout=8000)
-        res.append(("15 test buttons are listed", await page.locator("#sim-switch button[id^='sa-']:not([id='sa-open-all']):not([id='sa-close-all']):not([id='sa-reset'])").count()==15))
+        res.append(("23 test buttons are listed", await page.locator("#sim-switch button[id^='sa-']:not([id='sa-open-all']):not([id='sa-close-all']):not([id='sa-reset'])").count()==23))
         b3 = page.locator("#sa-3")
         res.append(("starts on the usual rule", "✓" not in await b3.inner_text() and "🔒" not in await b3.inner_text()))
         await b3.click(); res.append(("one click opens the test for everyone", "✓" in await b3.inner_text()))
