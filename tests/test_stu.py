@@ -33,8 +33,9 @@ async def open_page(br, role, saved=None, clear=False):
     if saved: await page.evaluate("sessionStorage.setItem('__saved',%s)" % json.dumps(json.dumps(saved)))
     for _ in range(3):
         await page.reload(); await page.wait_for_timeout(300)
-        if await page.evaluate('!!window.__sess'): break
-        await page.evaluate("sessionStorage.setItem('__sess',JSON.stringify({user:{id:'%s',email:'x@x.com',user_metadata:{full_name:'Test User'}}}))" % uid)
+        if saved: await page.evaluate("if(!sessionStorage.getItem('__saved')) sessionStorage.setItem('__saved',%s)" % json.dumps(json.dumps(saved))); await page.reload(); await page.wait_for_timeout(300)
+        if await page.evaluate('!!window.__sess && window.__role===%s' % json.dumps(role)): break   # file:// sessionStorage can lose a write across a reload
+        await page.evaluate("sessionStorage.setItem('__sess',JSON.stringify({user:{id:'%s',email:'x@x.com',user_metadata:{full_name:'Test User'}}}));sessionStorage.setItem('__role','%s')" % (uid, role))
     try: await page.wait_for_function('window.__BS_TEST && window.__BS_TEST.signedIn()', timeout=8000)
     except Exception as e: print('NOT SIGNED IN', role, errs, await page.evaluate('JSON.stringify([window.__sess, window.__role, localStorage.getItem("stratsix.v1")&&JSON.parse(localStorage.getItem("stratsix.v1")).account, typeof window.supabase])'))
     await page.wait_for_timeout(800)

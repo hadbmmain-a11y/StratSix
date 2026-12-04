@@ -15,10 +15,14 @@ async def main():
         for _ in range(3):
             await page.reload(); await page.wait_for_timeout(1500)
             if await page.evaluate('window.__BS_TEST.signedIn()'): break
+        await page.wait_for_function('window.__BS_TEST.signedIn()', timeout=20000)   # sign-in can be slow on this large page
         d=await page.evaluate("""({hard:Object.keys(BS.hardSets.listening).map(Number), n:Object.values(BS.hardSets.listening).map(h=>h.variants.map(v=>v.reduce((a,b)=>a+(b.items||b.qs).length,0)).join('/')),
           vocab:BS.sections.listening.days.filter(d=>d.stages.some(s=>s.kind==='vocab')).map(d=>d.n), bonus:Object.keys(BS.bonus.reading).map(Number), days:BS.sections.reading.days.map(d=>d.n)})""")
         res.append(("hard sets on Listening Days 2-16", d["hard"]==list(range(2,17))))
         res.append(("each hard set has two 60-question versions", set(d["n"])=={"60/60"}))
+        q=await page.evaluate("""(()=>{let n=0,lo=0,sh=0,thin=0;for(let d=6;d<=16;d++)for(const v of BS.hardSets.listening[d].variants)for(const b of v)for(const q of b.qs){n++;const L=q.o[0].length,w=q.o.slice(1).map(x=>x.length);if(L>Math.max(...w))lo++;if(L<Math.min(...w))sh++;if(q.why.length<60||q.why.startsWith('The recording supports'))thin++}return {n,lo:lo/n,sh:sh/n,thin}})()""")
+        res.append(("Days 6-16: the key's length gives nothing away", q["n"]==1320 and .15<=q["lo"]<=.32 and .15<=q["sh"]<=.32))
+        res.append(("Days 6-16: every question has a written explanation", q["thin"]==0))
         res.append(("daily vocabulary on Days 2-16", d["vocab"]==list(range(2,17))))
         res.append(("reading extra sets Days 9-15", d["bonus"]==list(range(9,16))))
         res.append(("reading still has exactly 17 days", d["days"]==list(range(1,18))))

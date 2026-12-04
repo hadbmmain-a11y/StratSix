@@ -56,3 +56,6 @@ Teacher panel (Module switches) has a "Test Simulator" block: each of the 15 tes
 
 ## Content ported from BandSix (Dec 2026)
 Listening Extra Hard Sets Days 6–16, Listening daily vocabulary Days 2–16, optional Reading C2 extra sets Days 9–15 and simulator Tests 16–23 (Mock 3 after Day 16, Mock 4 after Day 17). Listening days finished before `HARD616_FROM` are not locked again by the new sets. Source script: `tools/bandsix_port/port.py` (run once). Tests: `tests/test_port.py`.
+
+### Listening hard sets, Days 6–16: option rewrite
+All 1,320 questions have new wrong options and written explanations (`tools/hardfix/`). `tests/test_port.py` fails if the correct option is the longest or the shortest in more than 32% of them.
