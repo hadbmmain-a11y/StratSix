@@ -13051,7 +13051,7 @@ let simIv = null, simAuto = false;
 function simState(n){ S.sim = S.sim || {}; return S.sim[n] = S.sim[n] || {cur:null, done:[]}; }
 function simPlan(n){ return SIM.plan.find(p=>p.n===n); }
 function simManual(p){ const v = ((ACC && ACC.sim)||{})[String(p.n)]; return v==="open" || v==="locked"? v : "auto"; }
-function simOpen(p){ if(S.teacher) return true; const man = simManual(p); if(p.final) return man==="open"; if(man==="open") return true; if(man==="locked") return false; if(p.mod!=="all" && !modOpen(p.mod)) return false; if(p.mod==="all") return SECS.every(s=>!!(S.days[dayKey(s,17)]||{}).done); return !p.after || !!(S.days[dayKey(p.mod,p.after)]||{}).done; }
+function simOpen(p){ if(S.teacher) return true; const man = simManual(p); if(p.final){ const mine = ((ACC && ACC.fin)||{})[S.account && S.account.uid]; if(mine==="closed") return false; if(mine==="open") return true; return man==="open"; } if(man==="open") return true; if(man==="locked") return false; if(p.mod!=="all" && !modOpen(p.mod)) return false; if(p.mod==="all") return SECS.every(s=>!!(S.days[dayKey(s,17)]||{}).done); return !p.after || !!(S.days[dayKey(p.mod,p.after)]||{}).done; }
 function simLockText(p){ if(p.final) return "Your teacher has not opened this evaluation yet."; if(simManual(p)==="locked") return "Your teacher has not opened this test yet."; if(p.mod!=="all" && !modOpen(p.mod)) return modLockText(p.mod); return p.mod==="all" ? "Unlocks when you complete Day 17 in all five modules" : "Unlocks when you complete "+scap(p.mod)+" Day "+p.after; }
 function simLoad(n, cb){
   const B = window.BS_TESTS = window.BS_TESTS || {};
@@ -13779,9 +13779,36 @@ function finClassPanel(){
   return h("div",{class:"stack",style:"gap:8px"}, h("h3",null,"Class results"), body, rows && rows.some(r=>r.total!=null && !r.byTeacher)? h("p",{class:"small muted"},"* includes AI estimates. Score the emails in the Review queue to confirm it.") : null);
 }
 /* Writing I final evaluation: card inside the Writing I section. Only the teacher can open it. */
+/* individual students: ACC.fin = {<student id>: "open" | "closed"}; it overrides the class switch for that student */
+function finStudentTool(){
+  const who = h("select",{class:"input",id:"fin-who","aria-label":"Student",style:"max-width:320px"}, h("option",{value:""},"Loading students…"));
+  const list = h("div",{class:"stack",style:"gap:6px",id:"fin-who-list"}), status = h("div",{class:"small",id:"fin-who-status"});
+  const names = {};
+  const paint = ()=>{ list.innerHTML = ""; const m = (ACC && ACC.fin) || {}; const ids = Object.keys(m);
+    if(!ids.length){ list.append(h("div",{class:"small muted"},"No individual exceptions. Every student follows the class setting above.")); return; }
+    ids.forEach(id=>list.append(h("div",{class:"row",style:"gap:8px"}, h("span",{class:"pill "+(m[id]==="open"?"ok":"plain")}, m[id]==="open"? "Open" : "Closed"), h("span",null, names[id]||"Student "+id.slice(0,8)), h("button",{class:"btn sm outline",type:"button",onclick:()=>save_(id,"auto")},"Back to class setting")))); };
+  const save_ = async (id, v)=>{
+    if(!id){ toast("Choose a student first."); return; }
+    status.textContent = "Saving…";
+    try{
+      if(!(S.account && S.account.role==="teacher")) throw {code:"nokey"};
+      const cfg = JSON.parse(JSON.stringify(ACC)); cfg.fin = cfg.fin||{}; if(v==="auto") delete cfg.fin[id]; else cfg.fin[id] = v; if(!Object.keys(cfg.fin).length) delete cfg.fin;
+      await ssPost({action:"access", cfg}); ACC = Object.assign({}, ACC_DEFAULT, cfg); status.textContent = "Saved. The student sees it the next time they open StratSix."; paint();
+    }catch(e){ status.textContent = (e && e.code==="nokey")? "Sign in with the teacher Google account first." : ((e && e.message) || "Not saved. Try again."); }
+  };
+  const b = (label, v, id, cls)=>h("button",{class:"btn sm "+cls,type:"button",id},label); 
+  const bo = b("Open for this student","open","fin-who-open","primary"), bc = b("Close for this student","closed","fin-who-close","red"), br = b("Back to class setting","auto","fin-who-auto","ghost");
+  bo.addEventListener("click",()=>save_(who.value,"open")); bc.addEventListener("click",()=>save_(who.value,"closed")); br.addEventListener("click",()=>save_(who.value,"auto"));
+  setTimeout(async ()=>{ try{ if(!SB) throw new Error("Not connected."); const r = await SB.from("profiles").select("id,full_name,email").eq("role","student").order("full_name"); if(r.error) throw r.error;
+      who.innerHTML = ""; who.append(h("option",{value:""}, (r.data||[]).length? "Choose a student" : "No students yet")); (r.data||[]).forEach(u=>{ names[u.id] = (u.full_name||u.email); who.append(h("option",{value:u.id}, (u.full_name||u.email)+" · "+u.email)); }); paint();
+    }catch(e){ who.innerHTML = ""; who.append(h("option",{value:""},"Could not load students")); status.textContent = sbErr(e); } },0);
+  paint();
+  return h("div",{class:"stack",style:"gap:8px;border-top:1px solid var(--line);padding-top:10px",id:"fin-students"}, h("b",null,"Individual students"), h("p",{class:"small muted",style:"margin:0"},"Open it for one student while it stays closed for the class, or close it for one student while it is open for the class."),
+    h("div",{class:"row",style:"gap:8px;flex-wrap:wrap"}, who, bo, bc, br), status, list);
+}
 function finSectionCard(){
   const p = simPlan(101); if(!p) return null;
-  const isT = !!(S.teacher || (S.account && S.account.role==="teacher")); const st = simState(101), man = simManual(p), isOpen = man==="open", last = st.done[st.done.length-1];
+  const isT = !!(S.teacher || (S.account && S.account.role==="teacher")); const st = simState(101), man = simManual(p), isOpen = isT? man==="open" : simOpen(p), last = st.done[st.done.length-1];
   const msg = h("span",{class:"small muted",id:"fin-sec-msg"});
   const pill = isT? h("span",{class:"pill "+(isOpen?"ok":"plain")}, isOpen? "Open for students" : "Closed for students") : isOpen? h("span",{class:"pill ok"}, st.cur? "In progress" : last? "Completed" : "Open") : h("span",{class:"pill plain",html:LOCK_SVG+" Locked"});
   const go_ = (label, fn)=>h("button",{class:"btn primary sm",type:"button",id:"fin-sec-go",onclick:fn}, label);
@@ -13803,8 +13830,8 @@ function finSectionCard(){
     act.push(tg);
   }
   return h("div",{class:"panel stack",id:"fin-sec-card",style:"gap:8px"}, h("div",{class:"row",style:"justify-content:space-between"}, h("span",{class:"eyebrow"},"Final evaluation"), pill),
-    h("h3",null,"Writing I · Final evaluation"), h("p",{class:"small muted",style:"margin:0"}, "90 minutes · 20 sentences, 20 grammar questions and 3 emails · scored out of 100. "+(isT? "Students cannot open it until you do." : isOpen? "" : "Your teacher will open it when it is time.")),
-    h("div",{class:"row",style:"gap:8px;flex-wrap:wrap"}, ...act, msg));
+    h("h3",null,"Writing I · Final evaluation"), h("p",{class:"small muted",style:"margin:0"}, "90 minutes · 20 sentences, 20 grammar questions and 3 emails · scored out of 100. "+(isT? "Students cannot open it until you do." : simOpen(p)? "" : "Your teacher will open it when it is time.")),
+    h("div",{class:"row",style:"gap:8px;flex-wrap:wrap"}, ...act, msg), isT? finStudentTool() : null);
 }
 let FIN_OPEN = false;
 function finGuidePanel(){

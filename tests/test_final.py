@@ -148,6 +148,28 @@ async def main():
         res.append(("opening publishes sim 101 = open", bool(ups) and ups[-1][1]["value"].get("sim",{}).get("101")=="open"))
         await tp2.evaluate("(()=>{ const T = window.__BS_TEST; T.setAcc({writing:{mode:'open',s:'',e:''}, sim:{'101':'open'}}); T.go({name:'sec', sec:'writing', day:1}); })()"); await tp2.wait_for_timeout(500); res.append(("when open the card offers to close", "close for students" in (await tp2.locator("#fin-sec-card").inner_text()).lower()))
         res.append(("no page errors (card)", not serrs and not terr2))
+        # ---- individual students
+        ip, ierr = await open_page(br, 'teacher', dbx={"profiles":PROF, "submissions":[], "progress":[]})
+        await ip.evaluate("(()=>{ const T = window.__BS_TEST; T.setAcc({writing:{mode:'open',s:'',e:''}}); T.go({name:'sec', sec:'writing', day:1}); })()"); await ip.wait_for_selector("#fin-who option[value=u1]", state="attached", timeout=8000)
+        res.append(("student list loads in the card", await ip.locator("#fin-who option").count()>=4))
+        await ip.select_option("#fin-who","u1"); await ip.evaluate("document.querySelector('#fin-who-open').click()"); await ip.wait_for_timeout(800)
+        ups = [c for c in await ip.evaluate("window.__calls") if c[0]=='upsert' and isinstance(c[1], dict) and c[1].get("key")=="access"]
+        res.append(("opening for one student publishes fin[u1]=open", bool(ups) and ups[-1][1]["value"].get("fin",{}).get("u1")=="open"))
+        await ip.select_option("#fin-who","u2"); await ip.evaluate("document.querySelector('#fin-who-close').click()"); await ip.wait_for_timeout(800)
+        ups = [c for c in await ip.evaluate("window.__calls") if c[0]=='upsert' and isinstance(c[1], dict) and c[1].get("key")=="access"]
+        res.append(("closing for another publishes fin[u2]=closed", bool(ups) and ups[-1][1]["value"].get("fin",{}).get("u2")=="closed"))
+        # rules as each student
+        r = await sp.evaluate("""(()=>{ const T = window.__BS_TEST; T.S().teacher = false; const p = T.simPlan(101); const out = {};
+          T.S().account = Object.assign({}, T.S().account, {uid:'u1'});
+          T.setAcc({fin:{u1:'open'}}); out.openOne = T.simOpen(p);
+          T.setAcc({fin:{u2:'open'}}); out.otherOpen = T.simOpen(p);
+          T.setAcc({sim:{'101':'open'}, fin:{u1:'closed'}}); out.closedOne = T.simOpen(p);
+          T.setAcc({sim:{'101':'open'}, fin:{u2:'closed'}}); out.classOpen = T.simOpen(p); return out; })()""")
+        res.append(("opened for one student: that student can enter", r["openOne"] is True))
+        res.append(("opened for another: this student stays locked", r["otherOpen"] is False))
+        res.append(("closed for one while the class is open: locked", r["closedOne"] is False))
+        res.append(("class open and another closed: this one enters", r["classOpen"] is True))
+        res.append(("no page errors (individual)", not ierr))
         await br.close()
     for k, v in res: print(("PASS " if v else "FAIL ") + k)
     print("ALL PASS" if all(v for _, v in res) else "SOME FAIL")
