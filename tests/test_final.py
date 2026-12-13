@@ -170,6 +170,17 @@ async def main():
         res.append(("closed for one while the class is open: locked", r["closedOne"] is False))
         res.append(("class open and another closed: this one enters", r["classOpen"] is True))
         res.append(("no page errors (individual)", not ierr))
+        # ---- the same switch inside "Give one student access"
+        gp, gerr = await open_page(br, 'teacher', dbx={"profiles":PROF, "submissions":[], "progress":[], "unlock_grants":[]})
+        await gp.evaluate("window.__BS_TEST.go({name:'teacher'})"); await gp.wait_for_selector("#uc-sec", timeout=8000)
+        await gp.wait_for_selector("#uc-who option[value=u1]", state="attached", timeout=8000)
+        res.append(("Give one student access lists the Final evaluation", "final evaluation" in (await gp.locator("#uc-sec").inner_text()).lower()))
+        await gp.select_option("#uc-sec","final"); await gp.select_option("#uc-who","u2")
+        res.append(("choosing it offers open or close", set(await gp.evaluate("[...document.querySelectorAll('#uc-day option')].map(o=>o.value)"))=={"open","closed"}))
+        await gp.select_option("#uc-day","closed"); await gp.get_by_role("button", name="Give access").click(); await gp.wait_for_timeout(900)
+        ups = [c for c in await gp.evaluate("window.__calls") if c[0]=='upsert' and isinstance(c[1], dict) and c[1].get("key")=="access"]
+        res.append(("Give access publishes fin[u2]=closed", bool(ups) and ups[-1][1]["value"].get("fin",{}).get("u2")=="closed"))
+        res.append(("no page errors (give access)", not gerr))
         await br.close()
     for k, v in res: print(("PASS " if v else "FAIL ") + k)
     print("ALL PASS" if all(v for _, v in res) else "SOME FAIL")

@@ -13779,6 +13779,11 @@ function finClassPanel(){
   return h("div",{class:"stack",style:"gap:8px"}, h("h3",null,"Class results"), body, rows && rows.some(r=>r.total!=null && !r.byTeacher)? h("p",{class:"small muted"},"* includes AI estimates. Score the emails in the Review queue to confirm it.") : null);
 }
 /* Writing I final evaluation: card inside the Writing I section. Only the teacher can open it. */
+async function finSetStudent(id, v){
+  if(!(S.account && S.account.role==="teacher")) throw {code:"nokey"};
+  const cfg = JSON.parse(JSON.stringify(ACC)); cfg.fin = cfg.fin||{}; if(v==="auto") delete cfg.fin[id]; else cfg.fin[id] = v; if(!Object.keys(cfg.fin).length) delete cfg.fin;
+  await ssPost({action:"access", cfg}); ACC = Object.assign({}, ACC_DEFAULT, cfg);
+}
 /* individual students: ACC.fin = {<student id>: "open" | "closed"}; it overrides the class switch for that student */
 function finStudentTool(){
   const who = h("select",{class:"input",id:"fin-who","aria-label":"Student",style:"max-width:320px"}, h("option",{value:""},"Loading students…"));
@@ -14233,14 +14238,19 @@ function unlockBox(sec, open){
 const grantLabel = g => g.scope==="module_paced" ? "Whole module · one new day each day" : g.scope==="module_all" ? "Whole module · all 17 days" : "Only Day "+String(g.scope).slice(4);
 function unlockTool(){
   const who = h("select",{class:"input",id:"uc-who","aria-label":"Student",style:"max-width:320px"}, h("option",{value:""},"Loading students…"));
-  const sec = h("select",{class:"input",id:"uc-sec","aria-label":"Section",style:"max-width:160px"}, ...SECS.map(x=>h("option",{value:x},cap(x))));
-  const day = h("select",{class:"input",id:"uc-day","aria-label":"What to open",style:"max-width:280px"}, h("option",{value:"P"},"Whole module · one new day each day"), h("option",{value:"A"},"Whole module · all 17 days at once"), ...Array.from({length:17},(_,i)=>h("option",{value:String(i+1)},"Only Day "+(i+1))));
+  const sec = h("select",{class:"input",id:"uc-sec","aria-label":"Section",style:"max-width:160px"}, ...SECS.map(x=>h("option",{value:x},cap(x))), h("option",{value:"final"},"Final evaluation · Writing I"));
+  const dayOpts = ()=>[h("option",{value:"P"},"Whole module · one new day each day"), h("option",{value:"A"},"Whole module · all 17 days at once"), ...Array.from({length:17},(_,i)=>h("option",{value:String(i+1)},"Only Day "+(i+1)))];
+  const finOpts = ()=>[h("option",{value:"open"},"Open the evaluation for this student"), h("option",{value:"closed"},"Close the evaluation for this student")];
+  const day = h("select",{class:"input",id:"uc-day","aria-label":"What to open",style:"max-width:280px"}, ...dayOpts());
+  sec.addEventListener("change",()=>{ const f = sec.value==="final"; day.innerHTML = ""; (f? finOpts() : dayOpts()).forEach(o=>day.append(o)); });
   const list = h("div",{class:"stack"}), status = h("div",{class:"small"});
   const showGrants = async ()=>{
     list.innerHTML = ""; if(!who.value) return;
     const r = await SB.from("unlock_grants").select("id,section,scope,created_at").eq("user_id", who.value).order("created_at");
     if(r.error){ status.textContent = sbErr(r.error); return; }
-    if(!(r.data||[]).length){ list.append(h("div",{class:"small muted"},"No individual access given to this student yet.")); return; }
+    const fv = ((ACC && ACC.fin)||{})[who.value];
+    if(fv) list.append(h("div",{class:"row"}, h("span",null, "Final evaluation · Writing I · "+(fv==="open"? "Open for this student" : "Closed for this student")), h("button",{class:"btn sm outline",type:"button",id:"uc-fin-remove",onclick:async()=>{ try{ await finSetStudent(who.value,"auto"); status.textContent = "Removed."; }catch(e){ status.textContent = (e && e.message)||"Not saved."; } showGrants(); }},"Remove")));
+    if(!(r.data||[]).length && !fv){ list.append(h("div",{class:"small muted"},"No individual access given to this student yet.")); return; }
     r.data.forEach(g=>list.append(h("div",{class:"row"}, h("span",null, cap(g.section)+" · "+grantLabel(g)), h("button",{class:"btn sm outline",type:"button",onclick:async()=>{ const d = await SB.from("unlock_grants").delete().eq("id", g.id); status.textContent = d.error? sbErr(d.error) : "Removed."; showGrants(); }},"Remove"))));
   };
   who.addEventListener("change", showGrants);
@@ -14252,6 +14262,11 @@ function unlockTool(){
   const btn = h("button",{class:"btn primary",type:"button"},"Give access");
   btn.addEventListener("click", async ()=>{
     if(!who.value){ toast("Choose a student first."); return; }
+    if(sec.value==="final"){
+      btn.disabled = true; status.textContent = "Saving…";
+      try{ await finSetStudent(who.value, day.value); status.textContent = "Done. The student sees it the next time they open StratSix."; }catch(e){ status.textContent = (e && e.code==="nokey")? "Sign in with the teacher Google account first." : ((e && e.message) || "Not saved. Try again."); }
+      btn.disabled = false; showGrants(); return;
+    }
     const scope = day.value==="P" ? "module_paced" : day.value==="A" ? "module_all" : "day:"+day.value;
     btn.disabled = true; status.textContent = "Saving…";
     const r = await SB.from("unlock_grants").upsert({user_id:who.value, section:sec.value, scope}, {onConflict:"user_id,section,scope", ignoreDuplicates:true});
@@ -14259,7 +14274,7 @@ function unlockTool(){
     status.textContent = r.error ? sbErr(r.error) : "Done. The student sees it the next time they open StratSix.";
     showGrants();
   });
-  return h("div",{class:"panel stack",style:"margin-top:16px"}, h("h2",null,"Give one student access"), h("p",{class:"muted small"},"Opens a module or a single day for one student only. It works even when the module is closed for the class, and it is stored on the server, so it cannot be copied or shared. To take it back, press Remove."), h("div",{class:"row"}, who, sec, day, btn), status, list);
+  return h("div",{class:"panel stack",style:"margin-top:16px"}, h("h2",null,"Give one student access"), h("p",{class:"muted small"},"Opens a module, a single day or the Writing I final evaluation for one student only (the evaluation can also be closed for one student). It works even when the module is closed for the class, and it is stored on the server, so it cannot be copied or shared. To take it back, press Remove."), h("div",{class:"row"}, who, sec, day, btn), status, list);
 }
 
 function siteFoot(){ return h("footer",{class:"site-foot"}, h("p",null,"TOEFL® and TOEFL iBT® are registered trademarks of ETS. StratSix is an independent course and is not endorsed or approved by ETS. All passages, listening scripts, tasks, model answers and scoring descriptions in StratSix are original material. Scores in StratSix are practice estimates, not official scores. "), h("p",null, h("a",{href:"privacy.html",target:"_blank",rel:"noopener"},"Privacy Policy"))); }
