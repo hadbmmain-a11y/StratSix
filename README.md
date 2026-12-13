@@ -59,3 +59,6 @@ Listening Extra Hard Sets Days 6–16, Listening daily vocabulary Days 2–16, o
 
 ### Listening hard sets, Days 6–16: option rewrite
 All 1,320 questions have new wrong options and written explanations (`tools/hardfix/`). `tests/test_port.py` fails if the correct option is the longest or the shortest in more than 32% of them.
+
+## Writing I final evaluation (test 101)
+90 minutes, 100 points. Build a Sentence 20 (15 min, auto), Grammar in context 20 (15 min, auto), three emails (3 x 20 min) scored by the teacher with the ETS level 0-5 x 4 each (AI estimate is provisional). Content: `tests/t101.js` (students) and `tests/g101.js` (teacher-only samples and notes). Code lives between `/*FINAL_START*/` and `/*FINALGUIDE_END*/` in `index.html`. Emails are stored as tasks `Final W1 · Email A/B/C` with the attempt id in the prompt; the report matches them by that id. Teacher guide: Teacher guide page, panel "Final evaluation · Writing I" (format, scoring, band table, ETS levels, samples, answer keys, class results). Band table is a practice model, not an official ETS conversion. Test: `tests/test_final.py`.

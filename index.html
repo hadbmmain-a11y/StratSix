@@ -10747,7 +10747,7 @@ function ymd(t){ const d = new Date(t); if(isNaN(d)) return null; return d.getFu
 function activityTimes(){ const out = []; const add = t=>{ if(t) out.push(String(t)); }; for(const k in S.res) add((S.res[k]||{}).at); for(const k in S.days) add((S.days[k]||{}).at); (S.subs||[]).forEach(x=>add(x.at)); return out; }
 function activityDates(){ const set = {}; activityTimes().forEach(t=>{ const y = ymd(t); if(y) set[y] = 1; }); return Object.keys(set).sort(); }
 function lastActivity(){ const a = activityTimes().sort(); return a.length? a[a.length-1] : null; }
-function progressSummary(){ const sections = {}; SECS.forEach(sec=>{ try{ const st = secStats(sec); sections[sec] = {done:st.done,total:st.total,c:st.c,t:st.t,self:st.self}; }catch(e){} }); return {sections, mocks:Object.keys(S.res||{}).filter(k=>k.endsWith("-summary")).length, last:S.last||null, started:S.started||null, types:(function(){ try{ return taskAgg(); }catch(e){ return {}; } })(), lastAct:(function(){ try{ return lastActivity(); }catch(e){ return null; } })(), ex:(function(){ try{ const m = {}; for(const k in S.res){ const r = S.res[k]; if(!r || !r.tt || String(r.tt).indexOf("MOCK")===0 || /-summary$/.test(k)) continue; const mt = k.match(/^([a-z0-9]+)-(\d+)-/); if(!mt || SECS.indexOf(mt[1])<0) continue; const id = mt[1]+"|"+mt[2]+"|"+r.tt; const e = m[id] = m[id] || {s:mt[1], d:+mt[2], tt:r.tt, c:0, t:0, at:null}; e.c += r.c; e.t += r.t; if(r.at && (!e.at || r.at>e.at)) e.at = r.at; } return Object.keys(m).map(k=>m[k]).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))).slice(0,120); }catch(e){ return []; } })(), typing:(function(){ try{ return typingSeries().slice(-40).map(x=>({d:ymd(x.at),c:x.c,w:x.w,a:x.a,v:x.dev})); }catch(e){ return []; } })(), act:(function(){ try{ return activityDates().slice(-60); }catch(e){ return []; } })(), dd:(function(){ try{ const o = {}; SECS.forEach(sec=>{ o[sec] = []; for(let n=1;n<=17;n++){ const d = S.days[dayKey(sec,n)]; o[sec].push(d && d.done? (ymd(d.at)||"1") : ""); } }); return o; }catch(e){ return {}; } })(), da:(function(){ try{ const o = {}; SECS.forEach(sec=>{ o[sec] = []; for(let n=1;n<=17;n++) o[sec].push([0,0]); }); for(const k in S.res){ const r = S.res[k]; if(!r || !r.tt || String(r.tt).indexOf("MOCK")===0 || /-summary$/.test(k)) continue; const mt = k.match(/^([a-z0-9]+)-(\d+)-/); if(!mt || !o[mt[1]] || +mt[2]<1 || +mt[2]>17) continue; const c = o[mt[1]][+mt[2]-1]; c[0] += r.c; c[1] += r.t; } return o; }catch(e){ return {}; } })()}; }
+function progressSummary(){ const sections = {}; SECS.forEach(sec=>{ try{ const st = secStats(sec); sections[sec] = {done:st.done,total:st.total,c:st.c,t:st.t,self:st.self}; }catch(e){} }); return {sections, mocks:Object.keys(S.res||{}).filter(k=>k.endsWith("-summary")).length, fe:(function(){ try{ const d = ((S.sim||{})[101]||{}).done||[]; const a = d[d.length-1]; return a && a.res && a.res.bas? {id:a.id, at:a.end||a.at, bas:a.res.bas.c, gram:a.res.gram.c} : null; }catch(e){ return null; } })(), last:S.last||null, started:S.started||null, types:(function(){ try{ return taskAgg(); }catch(e){ return {}; } })(), lastAct:(function(){ try{ return lastActivity(); }catch(e){ return null; } })(), ex:(function(){ try{ const m = {}; for(const k in S.res){ const r = S.res[k]; if(!r || !r.tt || String(r.tt).indexOf("MOCK")===0 || /-summary$/.test(k)) continue; const mt = k.match(/^([a-z0-9]+)-(\d+)-/); if(!mt || SECS.indexOf(mt[1])<0) continue; const id = mt[1]+"|"+mt[2]+"|"+r.tt; const e = m[id] = m[id] || {s:mt[1], d:+mt[2], tt:r.tt, c:0, t:0, at:null}; e.c += r.c; e.t += r.t; if(r.at && (!e.at || r.at>e.at)) e.at = r.at; } return Object.keys(m).map(k=>m[k]).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))).slice(0,120); }catch(e){ return []; } })(), typing:(function(){ try{ return typingSeries().slice(-40).map(x=>({d:ymd(x.at),c:x.c,w:x.w,a:x.a,v:x.dev})); }catch(e){ return []; } })(), act:(function(){ try{ return activityDates().slice(-60); }catch(e){ return []; } })(), dd:(function(){ try{ const o = {}; SECS.forEach(sec=>{ o[sec] = []; for(let n=1;n<=17;n++){ const d = S.days[dayKey(sec,n)]; o[sec].push(d && d.done? (ymd(d.at)||"1") : ""); } }); return o; }catch(e){ return {}; } })(), da:(function(){ try{ const o = {}; SECS.forEach(sec=>{ o[sec] = []; for(let n=1;n<=17;n++) o[sec].push([0,0]); }); for(const k in S.res){ const r = S.res[k]; if(!r || !r.tt || String(r.tt).indexOf("MOCK")===0 || /-summary$/.test(k)) continue; const mt = k.match(/^([a-z0-9]+)-(\d+)-/); if(!mt || !o[mt[1]] || +mt[2]<1 || +mt[2]>17) continue; const c = o[mt[1]][+mt[2]-1]; c[0] += r.c; c[1] += r.t; } return o; }catch(e){ return {}; } })()}; }
 function syncSoon(){ if(!SB || !signedIn()) return; clearTimeout(_syncT); _syncT = setTimeout(syncNow, 4000); }
 function syncFail(e){
   const off = (typeof navigator!=="undefined" && navigator.onLine===false) || /Failed to fetch|NetworkError|network/i.test(String((e&&e.message)||e||""));
@@ -13022,7 +13022,7 @@ function viewTeacher(){
   return h("main",{class:"page"}, h("div",{class:"stack",style:"margin-bottom:16px"}, h("div",{class:"eyebrow"},"For the instructor"), h("h1",null,"Teacher guide"), h("div",{class:"prose muted",html:T.intro})),
     h("div",{class:"two"}, h("div",{class:"panel stack"}, h("h2",null,"Running the course"), h("ol",{class:"steps"}, ...T.steps.map(r=>h("li",null,h("div",null,h("b",null,r[0]),h("span",{html:r[1]})))))), h("div",{class:"panel stack"}, h("h2",null,"Collecting student work"), h("div",{class:"prose",html:T.collect}))),
     teacherPanel(), isT? teacherReview() : null, driveStatus(), isT? accessTool() : null, isT? unlockTool() : null,
-    isT? plansPanel() : h("div",{class:"panel",style:"margin-top:16px"}, h("h2",null,"Lesson plans (PDF)"), h("p",{class:"muted small"},"Sign in with the teacher Google account to download the lesson plans for every class.")),
+    isT? finGuidePanel() : null, isT? plansPanel() : h("div",{class:"panel",style:"margin-top:16px"}, h("h2",null,"Lesson plans (PDF)"), h("p",{class:"muted small"},"Sign in with the teacher Google account to download the lesson plans for every class.")),
     courseMap());
 }
 
@@ -13030,7 +13030,7 @@ function viewTeacher(){
 /* Full adaptive practice tests (Reading → Listening → Writing → Speaking).
    Test content lives in tests/tNN.js and registers itself on window.BS_TESTS[n]. */
 const SIM = {
-  built: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],                 /* tests whose content files are published */
+  built: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,101],                 /* tests whose content files are published */
   cut: 0.6,                       /* Module 1 accuracy needed for the upper Module 2 */
   week1: 5,                       /* Mock 1 unlocks when this day of the module is complete (end of week 1) */
   late: 15,                       /* Mock 2 unlocks when this day is complete (2 days before Day 17) */
@@ -13043,6 +13043,7 @@ const SIM = {
   ["Final rehearsal A","Final rehearsal B","Final rehearsal C"].forEach(r=>SIM.plan.push({n:n++, mod:"all", role:r}));
   mods.forEach(m=>{ SIM.plan.push({n:n++, mod:m, role:"Mock 3", after:16}, {n:n++, mod:m, role:"Mock 4", after:17}); });
 })();
+SIM.plan.push({n:101, mod:"writing", role:"Final evaluation · Writing I", after:17, final:"w1"});
 const SIM_FLOW = [["reading","m1"],["reading","m2"],["listening","m1"],["listening","m2"],["writing","bas"],["writing","email"],["writing","disc"],["speaking","lr"],["speaking","iv"]];
 const SIM_TT = {cw:"R-CW", dl:"R-DL", ap:"R-AP", cr:"L-CR", conv:"L-CONV", ann:"L-ANN", talk:"L-TALK"};
 let simIv = null, simAuto = false;
@@ -13104,8 +13105,8 @@ function viewSim(){
   const groups = ["reading","listening","writing","speaking","all"];
   const card = p => {
     const open = simOpen(p), built = SIM.built.includes(p.n), st = simState(p.n);
-    const last = st.done[st.done.length-1]; const lb = last? simBands(last) : null;
-    const best = st.done.reduce((m,a)=>{ const b = simBands(a); const v = b.overall!=null? b.overall : null; return v!=null && (m==null || v>m) ? v : m; }, null);
+    const last = st.done[st.done.length-1]; const lb = last && !p.final? simBands(last) : null;
+    const best = p.final? null : st.done.reduce((m,a)=>{ const b = simBands(a); const v = b.overall!=null? b.overall : null; return v!=null && (m==null || v>m) ? v : m; }, null);
     let status, btn;
     if(!built){ status = h("span",{class:"pill plain"},"In production"); btn = h("button",{class:"btn sm",disabled:true},"Coming soon"); }
     else if(!open){ status = h("span",{class:"pill plain",html:LOCK_SVG+" Locked"}); btn = h("button",{class:"btn sm",disabled:true},"Locked"); }
@@ -13114,7 +13115,7 @@ function viewSim(){
     else { status = h("span",{class:"pill"},"Ready"); btn = h("button",{class:"btn primary sm",onclick:()=>go({name:"simrun",n:p.n})},"Start test"); }
     return h("div",{class:"sim-card"+(open&&built?"":" off")},
       h("div",{class:"row",style:"justify-content:space-between"}, h("span",{class:"sim-no mono"},"T"+String(p.n).padStart(2,"0")), status),
-      h("h3",null, p.role), h("div",{class:"small muted"}, !built? "This test is being written. It will appear here when it is ready." : open? (lb? "Last attempt: "+(lb.overall!=null? "overall band "+bandCell(lb.overall) : "R "+bandCell(lb.reading)+" · L "+bandCell(lb.listening)+" · W and S waiting for your self-score") : "About 90 minutes · all four sections · adaptive Reading and Listening") : simLockText(p)),
+      h("h3",null, p.role), h("div",{class:"small muted"}, !built? "This test is being written. It will appear here when it is ready." : open? (p.final? (last? "Last attempt: "+finSummaryLine(last) : "90 minutes · 20 sentences, 20 grammar questions and 3 emails · scored out of 100") : lb? "Last attempt: "+(lb.overall!=null? "overall band "+bandCell(lb.overall) : "R "+bandCell(lb.reading)+" · L "+bandCell(lb.listening)+" · W and S waiting for your self-score") : "About 90 minutes · all four sections · adaptive Reading and Listening") : simLockText(p)),
       best!=null? h("div",{class:"kv"},"Best overall band", h("b",null, bandCell(best)+" ("+cefrOf(best)+")")) : null,
       h("div",{class:"row"}, btn, st.done.length && open && built && !st.cur? h("button",{class:"btn ghost sm",onclick:()=>go({name:"simrun",n:p.n})},"Take it again") : null));
   };
@@ -13140,6 +13141,7 @@ function viewSimRun(){
   return box;
 }
 function simDraw(box, n, T){
+  if((simPlan(n)||{}).final) return finDraw(box, n, T);
   simClear(); box.innerHTML = "";
   const st = simState(n); const cur = st.cur;
   const redraw = ()=>{ simAuto = true; simDraw(box, n, T); window.scrollTo(0,0); };
@@ -13380,7 +13382,7 @@ function simListen(n, T, cur, part, redraw){
 }
 
 /* ----- Writing ----- */
-function simBasItem(it, i, cur, review){
+function simBasItem(it, i, cur, review, total){
   const key = "writing.bas."+i; const tiles = basTiles(it);
   const order = shuffle(tiles.map((t,j)=>j), hash(it.parts.join("|")));
   const slots = it.parts.filter(p=>!p.startsWith("=")).length;
@@ -13396,7 +13398,7 @@ function simBasItem(it, i, cur, review){
     tileEls.forEach(e=>e.classList.toggle("used", placed.includes(e._i))); }
   draw();
   if(review){ const ok = basOk(it, placed); line.classList.add(ok?"right":"wrong"); }
-  return h("div",{class:"item"}, h("div",{class:"item-top"}, h("span",{class:"qnum"},"Sentence "+(i+1)+" of 10")),
+  return h("div",{class:"item"}, h("div",{class:"item-top"}, h("span",{class:"qnum"},"Sentence "+(i+1)+" of "+(total||10))),
     h("div",{class:"post-box"}, h("span",{class:"av"},"A"), h("div",null, h("div",{class:"small muted"},"A friend says:"), h("div",null, it.ctx))),
     h("div",{class:"small muted"}, "Your reply:"), line, review? null : bank,
     review? h("div",{class:"why",html:(basOk(it,placed)? "<b>Correct.</b> " : "<b>Answer:</b> "+esc(basSentence(it))+" ")+(it.why? "<br>"+it.why : "")+(it.extra&&it.extra.length? '<br><span class="muted">Extra word not used: '+esc(it.extra.join(", "))+"</span>" : "")}) : h("div",{class:"row"}, h("button",{class:"btn ghost sm",type:"button",onclick:()=>{ placed.fill(null); persist(); draw(); }},"Clear")));
@@ -13469,6 +13471,7 @@ function viewSimReport(){
   return box;
 }
 function simReportDraw(box, n, T, A, st){
+  if((simPlan(n)||{}).final) return finReportDraw(box, n, T, A, st);
   const p = simPlan(n); const day = p.after || 1;
   const tiles = h("div",{class:"band-row"});
   const drawTiles = ()=>{ const b = simBands(A); tiles.innerHTML = "";
@@ -13541,10 +13544,250 @@ function simReportDraw(box, n, T, A, st){
 function simReportLines(){
   const out = [];
   SIM.plan.forEach(p=>{ const st = (S.sim||{})[p.n]; if(!st || !st.done || !st.done.length) return;
-    st.done.forEach((A,i)=>{ const b = simBands(A); const r = A.res||{};
+    st.done.forEach((A,i)=>{ if(p.final){ out.push("  Writing I final evaluation, attempt "+(i+1)+", "+new Date(A.end||A.at).toLocaleDateString()+": "+finSummaryLine(A)); return; } const b = simBands(A); const r = A.res||{};
       out.push("  Test "+p.n+" ("+(p.mod==="all"? "" : scap(p.mod)+" ")+p.role+"), attempt "+(i+1)+", "+new Date(A.end||A.at).toLocaleDateString()+": Reading "+bandCell(b.reading)+(r.reading? " ("+(r.reading.up?"upper":"lower")+")":"")+" · Listening "+bandCell(b.listening)+(r.listening? " ("+(r.listening.up?"upper":"lower")+")":"")+" · Writing "+(b.writing==null? "not self-scored" : bandCell(b.writing))+" · Speaking "+(b.speaking==null? "not self-scored" : bandCell(b.speaking))+(b.overall!=null? " · OVERALL "+bandCell(b.overall)+" ("+cefrOf(b.overall)+")" : "")); }); });
   return out;
 }
+
+/*FINAL_START*/
+/* ---------------- Writing I final evaluation (T101): 90 minutes, scored out of 100 ----------------
+   Build a Sentence 20 + Grammar in context 20 are scored automatically. Each of three emails is worth 20 (ETS level 0 to 5 × 4),
+   scored by the teacher (and the AI as a provisional estimate). The report reads the scores from the review queue. */
+const FIN = {mins:{bas:15, gram:15, e:20}, pts:{bas:20, gram:20, email:20}, em:["A","B","C"]};
+const FIN_PARTS = [["bas","Build a Sentence","20 sentences",15],["gram","Grammar in context","20 questions",15],["eA","Write an Email","Email A",20],["eB","Write an Email","Email B",20],["eC","Write an Email","Email C",20]];
+const FIN_BANDS = [[100,6],[95,5.5],[88,5],[80,4.5],[71,4],[62,3.5],[53,3],[44,2.5],[35,2],[26,1.5],[0,1]];
+const FIN_SKILL_DAY = {"Agreement":"Day 2","Questions and tenses":"Day 3","Embedded questions":"Day 4","Relative clauses and passives":"Day 5","Articles and uncountables":"Day 5","Reported speech and conditionals":"Day 6","Punctuation":"Day 6","Complex structures":"Day 11","Prepositions and collocations":"Day 11"};
+function finBand(total){ const r = FIN_BANDS.find(([m])=>total>=m); return r? r[1] : 1; }
+function finTask(k){ return "Final W1 · Email "+k; }
+function finPrompt(A, T, k){ const e = T.emails[FIN.em.indexOf(k)]; return "[Final evaluation · Writing I · "+A.id+" · Email "+k+"] "+plain(e.scenario)+" Points: "+e.bullets.join(" | ")+" To: "+e.to+" Subject: "+e.subject; }
+function finGrade(T, ans){
+  const per = {}; let bc = 0, gc = 0; const add = (t, ok)=>{ per[t] = per[t]||{c:0,t:0}; per[t].t++; if(ok) per[t].c++; };
+  T.bas.forEach((it,i)=>{ const ok = basOk(it, ans["writing.bas."+i]); add(it.topic, ok); if(ok) bc++; });
+  T.gram.forEach((q,i)=>{ const ok = ans["gram."+i]===qa(q); add(q.topic, ok); if(ok) gc++; });
+  return {bas:{c:bc, t:T.bas.length}, gram:{c:gc, t:T.gram.length}, per};
+}
+/* the score of one email from the review queue: the teacher's score wins, otherwise the AI estimate */
+function finEmailScore(it){
+  if(!it) return null;
+  const t = numScore(it.tscore); if(t!=null && t>=0 && t<=5) return {v:t, by:"teacher"};
+  const a = aiNum(it); if(a!=null && a>=0 && a<=5) return {v:a, by:"ai"};
+  return null;
+}
+function finTotals(A, items){
+  const r = A.res || {}, auto = (r.bas? r.bas.c : 0) + (r.gram? r.gram.c : 0);
+  const em = FIN.em.map(k=>finEmailScore(items && items[k]));
+  const got = em.filter(Boolean), pts = got.reduce((s,x)=>s+x.v*4, 0);
+  const all = got.length===3, byTeacher = all && got.every(x=>x.by==="teacher");
+  return {auto, em, emPts:pts, total: all? Math.round(auto+pts) : null, partial: Math.round(auto+pts), all, byTeacher};
+}
+function finItemsFor(A, list){
+  const out = {}; (list||[]).forEach(it=>{ const p = String(it.prompt||""); if(p.indexOf(A.id)<0) return; FIN.em.forEach(k=>{ if(String(it.task||"")===finTask(k) && (!out[k] || new Date(it.time) > new Date(out[k].time))) out[k] = it; }); });
+  return out;
+}
+function finSend(n, T, cur, k){
+  if(!signedIn()) return;
+  S.simSent = S.simSent || {}; const sent = S.simSent[cur.id] = S.simSent[cur.id] || {};
+  const text = cur.ans["email."+k]||""; if(!text.trim()) return;
+  ssPost({action:"writing", section:"Writing", day:"", task:finTask(k), prompt:finPrompt(cur, T, k), text, words:words(text), mock:true})
+    .then(()=>{ sent[k] = 1; save(); }).catch(e=>{ sent[k] = "error: "+e.message; save(); });
+}
+function finDraw(box, n, T){
+  simClear(); box.innerHTML = "";
+  const st = simState(n), cur = st.cur;
+  const redraw = ()=>{ simAuto = true; finDraw(box, n, T); window.scrollTo(0,0); };
+  if(!cur){ box.append(finIntro(n, T, ()=>{ st.cur = {id:n+"-"+Date.now().toString(36), n, at:new Date().toISOString(), final:true, f:0, step:"intro", pos:0, ans:{}, res:{}, deadline:null}; save(); redraw(); })); return; }
+  if(cur.step==="intro") box.append(finPartIntro(n, T, cur, ()=>{ cur.step = "run"; cur.pos = 0; cur.deadline = Date.now() + FIN_PARTS[cur.f][3]*60000; save(); redraw(); }));
+  else box.append(finRun(n, T, cur, redraw));
+}
+function finIntro(n, T, onStart){
+  const ok = h("input",{type:"checkbox",id:"sim-ready"});
+  const start = h("button",{class:"btn red",type:"button",id:"fin-start"},"Start the final evaluation");
+  start.addEventListener("click",()=>{ if(!ok.checked){ toast("Tick the box to confirm you are ready."); return; } simAuto = true; onStart(); });
+  return h("div",{class:"page stack",style:"max-width:820px;gap:16px"},
+    h("div",{class:"sim-hero"}, h("div",{class:"stack",style:"gap:8px"}, h("div",{class:"eyebrow"},"Writing I · Final evaluation"), h("h1",null,"Final evaluation"), h("p",null,"Show what you can do after 17 days of Writing I. 90 minutes, scored out of 100."))),
+    h("div",{class:"panel stack"}, h("h2",null,"How it works"),
+      h("div",{class:"tbl-wrap"}, h("table",{class:"format-table"}, h("thead",null,h("tr",null,h("th",null,"Part"),h("th",null,"Time"),h("th",null,"Points"),h("th",null,"How it is scored"))), h("tbody",null,
+        h("tr",null,h("td",{class:"sec"},"1 · Build a Sentence"),h("td",{class:"mono"},"15 min"),h("td",{class:"mono"},"20"),h("td",null,"Automatic. 20 sentences, one point each.")),
+        h("tr",null,h("td",{class:"sec"},"2 · Grammar in context"),h("td",{class:"mono"},"15 min"),h("td",{class:"mono"},"20"),h("td",null,"Automatic. 20 questions, one point each.")),
+        h("tr",null,h("td",{class:"sec"},"3 · Write an Email (three emails)"),h("td",{class:"mono"},"3 × 20 min"),h("td",{class:"mono"},"60"),h("td",null,"Your teacher scores each email from 0 to 5 with the ETS scoring guide (× 4). The AI gives a first estimate."))))),
+      h("ul",{class:"small",style:"margin:0;padding-left:1.2em"},
+        h("li",null,"Each part has its own clock. When it ends, your answers are submitted and the next part starts."),
+        h("li",null,"The clock keeps running if you leave. You can resume, but you cannot stop the time."),
+        h("li",null,"Spell-check is off, as on the real test. Nothing is shown about your score until you finish."))),
+    h("div",{class:"panel stack"}, h("label",{for:"sim-ready",style:"display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start"}, ok, h("span",null,"I have 90 minutes without interruptions. I understand the clock keeps running if I leave.")), h("div",{class:"row"}, start, h("button",{class:"btn ghost",type:"button",onclick:()=>go({name:"sim"})},"Not now"))));
+}
+function finPartIntro(n, T, cur, onGo){
+  const [k, title, sub, mins] = FIN_PARTS[cur.f];
+  const text = k==="bas" ? "Put the words in order to make a correct sentence. You have "+mins+" minutes for 20 sentences. You can move back and forth and review before you submit."
+    : k==="gram" ? "Choose the best answer for each question. You have "+mins+" minutes for 20 questions. You can move back and forth and review before you submit."
+    : "Read the situation and write an email that covers all three points. You have "+mins+" minutes: use some of it to plan and the last minutes to check your email. A good email is about 120 to 180 words.";
+  const go_ = h("button",{class:"btn red",type:"button",id:"fin-begin"},"Begin");
+  go_.addEventListener("click",()=>{ simAuto = true; onGo(); });
+  const steps = h("div",{class:"sim-steps"}, ...["Sentences","Grammar","Email A","Email B","Email C"].map((l,i)=>h("span",{class: i<cur.f? "done" : i===cur.f? "on" : ""}, l)));
+  return h("div",{class:"stack"}, simBar("Final evaluation","Part "+(cur.f+1)+" of "+FIN_PARTS.length+" · "+title, null, null),
+    h("div",{class:"page stack",style:"max-width:760px;gap:16px"}, steps, h("div",{class:"panel stack sim-dir"}, h("div",{class:"eyebrow"},"Directions"), h("h1",null, title+(k.startsWith("e")? " · "+sub : "")), h("p",{style:"max-width:62ch"}, text), h("div",{class:"row"}, go_))));
+}
+function finRun(n, T, cur, redraw){
+  const [k, title, sub, mins] = FIN_PARTS[cur.f];
+  const submit = ()=>finFinishPart(n, T, cur, redraw);
+  const clock = simClock(cur, submit);
+  const bar = (subtitle, count)=>simBar("Final evaluation · "+title, subtitle, count, clock);
+  const armBtn = (label, sure)=>{ const b = h("button",{class:"btn red",type:"button"}, label); let armed = false; b.addEventListener("click",()=>{ if(!armed){ armed = true; b.textContent = sure; return; } submit(); }); return b; };
+  if(k==="bas" || k==="gram"){
+    const items = k==="bas"? T.bas : T.gram, total = items.length, key = i=>k==="bas"? "writing.bas."+i : "gram."+i;
+    const done = i=>{ const a = cur.ans[key(i)]; return k==="bas"? (a && !a.includes(null)) : a!=null; };
+    if(cur.pos >= total){
+      return h("div",{class:"stack"}, bar("Review", total+" items"), h("div",{class:"page stack",style:"max-width:820px"}, h("h2",null,"Review your answers"),
+        h("div",{class:"sim-review"}, ...items.map((it,i)=>h("button",{class:"sim-rv"+(done(i)?"":" miss"),type:"button",onclick:()=>{ cur.pos = i; save(); redraw(); }}, h("span",{class:"mono small"}, (k==="bas"?"Sentence ":"Question ")+(i+1)), h("b",null, k==="bas"? it.ctx : plain(it.q).slice(0,60)), h("span",{class:"small"}, done(i)? "Answered" : "Not answered")))),
+        h("div",{class:"row"}, h("button",{class:"btn",type:"button",onclick:()=>{ cur.pos = total-1; save(); redraw(); }},"← Back"), armBtn("Submit this part","Yes, submit. I cannot come back"))));
+    }
+    const i = cur.pos, it = items[i];
+    return h("div",{class:"stack"}, bar(title, (k==="bas"? "Sentence " : "Question ")+(i+1)+" of "+total),
+      h("div",{class:"page stack",style:"max-width:820px;gap:16px"}, k==="bas"? simBasItem(it, i, cur, false, total) : simQ(it, key(i), i+1, cur, false),
+        h("div",{class:"sim-nav"}, i>0? h("button",{class:"btn",type:"button",onclick:()=>{ cur.pos--; save(); redraw(); }},"← Back") : h("span"), h("button",{class:"btn primary",type:"button",id:"fin-next",onclick:()=>{ cur.pos++; save(); redraw(); }}, i===total-1? "Review →" : "Next →"))));
+  }
+  const q = k.slice(1), e = T.emails[FIN.em.indexOf(q)], key = "email."+q;
+  const ta = h("textarea",{class:"textarea sim-ta",id:"fin-ta-"+q,spellcheck:"false",placeholder:"Dear …,","aria-label":"Your email"});
+  ta.value = cur.ans[key]||"";
+  const wc = h("span",{class:"mono small"}, words(ta.value)+" words");
+  ta.addEventListener("input",()=>{ cur.ans[key] = ta.value; persist(); wc.textContent = words(ta.value)+" words"; });
+  setTimeout(()=>{ try{ ta.focus(); }catch(err){} }, 50);
+  return h("div",{class:"stack"}, bar("Email "+q, null),
+    h("div",{class:"page sim-write"}, emailCard(e, mins), h("div",{class:"stack",style:"min-width:0"}, h("div",{class:"editor-foot"}, h("span",{class:"small muted"},"Spell-check is off, as on the test."), wc), ta, h("div",{class:"row"}, armBtn("Submit email "+q,"Yes, submit now")))));
+}
+function finFinishPart(n, T, cur, redraw){
+  const k = FIN_PARTS[cur.f][0];
+  if(k.startsWith("e")) finSend(n, T, cur, k.slice(1));
+  cur.f++; cur.step = "intro"; cur.pos = 0; cur.deadline = null;
+  if(cur.f >= FIN_PARTS.length){ finComplete(n, T, cur); return; }
+  save(); redraw();
+}
+function finComplete(n, T, cur){
+  const st = simState(n), g = finGrade(T, cur.ans);
+  const rec = {id:cur.id, n, at:cur.at, end:new Date().toISOString(), final:true, res:g, ans:cur.ans};
+  st.done.push(rec); st.cur = null; save();
+  toast("Final evaluation complete. Your emails go to your teacher for scoring.");
+  go({name:"simreport", n, i:st.done.length-1});
+}
+function finSummaryLine(A){ const r = A.res||{}; return "Build a Sentence "+(r.bas? r.bas.c+"/"+r.bas.t : "–")+" · Grammar "+(r.gram? r.gram.c+"/"+r.gram.t : "–")+" · emails scored by your teacher"; }
+function finReportText(T, A, tot){
+  const r = A.res||{}; const lines = ["StratSix · Writing I final evaluation · "+new Date(A.end||A.at).toLocaleDateString(), "Build a Sentence: "+r.bas.c+"/"+r.bas.t, "Grammar in context: "+r.gram.c+"/"+r.gram.t];
+  FIN.em.forEach((k,i)=>{ const x = tot.em[i]; lines.push("Email "+k+": "+(x? x.v+"/5 ("+(x.by==="teacher"?"teacher":"AI estimate")+") = "+(x.v*4)+"/20" : "waiting for a score")); });
+  lines.push(tot.total!=null? "TOTAL: "+tot.total+"/100 · practice band ≈ "+finBand(tot.total)+" ("+cefrOf(finBand(tot.total))+")"+(tot.byTeacher? "" : " · provisional, includes AI estimates") : "Total: waiting for all three email scores (auto-scored parts so far: "+tot.auto+"/40)");
+  return lines.join("\n");
+}
+function finReportDraw(box, n, T, A, st){
+  const r = A.res || {}, state = {items:null, err:""};
+  const head = h("div",{class:"sim-hero"}); const body = h("div",{class:"stack",style:"gap:18px"}); const emailsBox = h("div",{class:"stack",style:"gap:12px"});
+  const paint = ()=>{
+    const tot = finTotals(A, state.items); const band = tot.total!=null? finBand(tot.total) : null;
+    head.innerHTML = ""; head.append(h("div",{class:"stack",style:"gap:10px"}, h("div",{class:"eyebrow"},"Score report · Writing I final evaluation · "+new Date(A.end||A.at).toLocaleDateString()), h("h1",null,"Your final evaluation"),
+      h("div",{class:"band-row"},
+        h("div",{class:"band-tile total"+(tot.total==null?" pend":""),id:"fin-total"}, h("span",{class:"eyebrow"},"Total"), h("b",{class:"mono"}, tot.total==null? "–" : tot.total+"/100"), h("span",{class:"small"}, tot.total==null? "Appears when your three emails are scored" : tot.byTeacher? "Confirmed by your teacher" : "Provisional: includes AI estimates")),
+        h("div",{class:"band-tile"+(band==null?" pend":""),id:"fin-band"}, h("span",{class:"eyebrow"},"Practice band"), h("b",{class:"mono"}, band==null? "–" : band.toFixed(1)), h("span",{class:"small"}, band==null? "" : "CEFR "+cefrOf(band))),
+        h("div",{class:"band-tile"}, h("span",{class:"eyebrow"},"Automatic parts"), h("b",{class:"mono"}, tot.auto+"/40"), h("span",{class:"small"},"Sentences and grammar")),
+        h("div",{class:"band-tile"+(tot.em.some(Boolean)?"":" pend")}, h("span",{class:"eyebrow"},"Emails"), h("b",{class:"mono"}, tot.em.some(Boolean)? tot.emPts+"/60" : "–"), h("span",{class:"small"}, tot.em.filter(Boolean).length+" of 3 scored"))),
+      h("div",{class:"small",style:"opacity:.8"},"The band is a practice estimate from StratSix’s own conversion table, not an official TOEFL score. Emails are worth 20 points each: your score from 0 to 5, multiplied by 4.")));
+    // parts and skills
+    const per = r.per || {}; const skills = Object.keys(per).sort((a,b)=>pct(per[a].c,per[a].t)-pct(per[b].c,per[b].t));
+    const parts = h("div",{class:"panel stack"}, h("h2",null,"Where your points came from"),
+      h("div",{class:"tbl-wrap"}, h("table",{class:"format-table",id:"fin-parts"}, h("thead",null,h("tr",null,h("th",null,"Part"),h("th",null,"Points"),h("th",null,"Status"))), h("tbody",null,
+        h("tr",null,h("td",{class:"sec"},"Build a Sentence"),h("td",{class:"mono"}, r.bas.c+" / 20"),h("td",null,pct(r.bas.c,r.bas.t)+"% correct")),
+        h("tr",null,h("td",{class:"sec"},"Grammar in context"),h("td",{class:"mono"}, r.gram.c+" / 20"),h("td",null,pct(r.gram.c,r.gram.t)+"% correct")),
+        ...FIN.em.map((k,i)=>{ const x = tot.em[i]; return h("tr",null,h("td",{class:"sec"},"Email "+k),h("td",{class:"mono"}, x? (x.v*4)+" / 20" : "– / 20"),h("td",null, x? "Level "+x.v+" of 5 · "+(x.by==="teacher"?"your teacher":"AI estimate, your teacher will confirm") : "Waiting for a score")); })))));
+    const bars = h("div",{class:"panel stack"}, h("h2",null,"Your skills, from weakest to strongest"), h("p",{class:"small muted"},"Sentences and grammar questions on the same topic are counted together."),
+      h("div",{class:"stack",style:"gap:8px",id:"fin-skills"}, ...skills.map(s=>{ const v = per[s], pc = pct(v.c,v.t); return h("div",{class:"task-bar"}, h("span",{class:"small"}, s), h("div",{class:"meter"+(pc<60?" red":"")}, h("i",{style:"width:"+pc+"%"})), h("span",{class:"mono small"}, v.c+"/"+v.t)); })));
+    const weak = skills.filter(s=>pct(per[s].c,per[s].t)<70).slice(0,3);
+    const next = h("div",{class:"panel stack"}, h("h2",null,"What to do next"),
+      weak.length? h("ul",{style:"margin:0;padding-left:1.2em"}, ...weak.map(s=>h("li",null, h("b",null,s), " ("+per[s].c+"/"+per[s].t+"): review Writing I "+(FIN_SKILL_DAY[s]||"Day 2")+" and redo its practice.")))
+        : h("p",null,"Your sentence and grammar skills are solid (70% or more in every topic). Put your effort into the emails."),
+      h("p",{class:"small muted"},"For emails, read the scoring-guide report on each email below: it shows which ETS category (elaboration, word choice and syntax, social conventions, accuracy) to improve first."));
+    body.innerHTML = ""; body.append(h("div",{class:"two"}, parts, bars), next);
+    emailsBox.innerHTML = "";
+    FIN.em.forEach((k,i)=>{ const it = state.items && state.items[k], e = T.emails[i];
+      const mine = (A.ans["email."+k]||"").trim();
+      emailsBox.append(h("div",{class:"panel stack",id:"fin-email-"+k}, h("div",{class:"eyebrow"},"Email "+k), h("h3",null, e.subject),
+        it? fbCard(it) : h("div",{class:"small muted"}, state.err? state.err : mine? (signedIn()? (state.items? "Your email reached your teacher. The score appears here after it is reviewed." : "Loading your score…") : "Sign in with Google (Dashboard → My account) to see your score here.") : "No email was written."),
+        mine? h("details",null, h("summary",{class:"q",style:"cursor:pointer"},"Your email ("+words(mine)+" words)"), h("div",{class:"doc",style:"max-width:none;white-space:pre-wrap"}, mine)) : null,
+        h("details",null, h("summary",{class:"q",style:"cursor:pointer"},"Show a model email"), h("div",{class:"model"}, h("div",{class:"eyebrow"},"Model response · "+words(e.model.replace(/<[^>]+>/g," "))+" words"), h("div",{html:e.model})))));
+    });
+  };
+  const load = ()=>{ if(!signedIn()){ paint(); return; } state.err = ""; ssGet({action:"feedback"}).then(j=>{ FB.items = j.items||[]; FB.t = Date.now(); state.items = finItemsFor(A, FB.items); paint(); }).catch(e=>{ state.err = e.message; paint(); }); };
+  // review of automatic parts
+  const wrong = h("div",{class:"stack",style:"gap:10px"});
+  T.bas.forEach((it,i)=>{ if(!basOk(it, A.ans["writing.bas."+i])) wrong.append(h("div",{class:"why"}, h("b",null,"Sentence "+(i+1)+" · "+it.topic), h("div",{class:"small"}, "Friend: "+it.ctx), h("div",null, "Answer: ", h("b",null, basSentence(it))), h("div",{class:"small",html:it.why}))); });
+  T.gram.forEach((q,i)=>{ if(A.ans["gram."+i]!==qa(q)) wrong.append(h("div",{class:"why"}, h("b",null,"Question "+(i+1)+" · "+q.topic), h("div",{class:"small",html:q.q}), h("div",null, "Answer: ", h("b",null, q.o[qa(q)])), h("div",{class:"small",html:q.why}))); });
+  const review = h("details",{class:"panel",id:"fin-review"}, h("summary",{class:"q",style:"cursor:pointer"},"Review the "+wrong.children.length+" items you missed"), wrong.children.length? wrong : h("p",null,"You answered everything correctly."));
+  const actions = h("div",{class:"row"}, h("button",{class:"btn sm",type:"button",id:"fin-copy",onclick:async()=>{ const t = finReportText(T, A, finTotals(A, state.items)); try{ await navigator.clipboard.writeText(t); toast("Report copied."); }catch(e){ toast("Copy is not available here."); } }},"Copy report"), h("button",{class:"btn sm",type:"button",id:"fin-refresh",onclick:load},"Check for new scores"), h("button",{class:"btn ghost sm",type:"button",onclick:()=>go({name:"sim"})},"Back to the Test Simulator"));
+  box.innerHTML = ""; box.append(head, actions, body, h("h2",null,"Your emails"), emailsBox, review);
+  paint(); load();
+}
+/*FINAL_END*/
+/*FINALGUIDE_START*/
+/* ---------------- Teacher guide: Writing I final evaluation (format, scoring, answer key, samples, class results) ---------------- */
+function finLoadGuide(cb){
+  const B = window.BS_GUIDES = window.BS_GUIDES || {};
+  const ready = ()=>simLoad(101, T=>cb(T, B[101]||null));
+  if(B[101]){ ready(); return; }
+  const s = document.createElement("script"); s.src = "tests/g101.js"; s.onload = ready; s.onerror = ()=>cb(null, null); document.head.append(s);
+}
+function finClassRows(){
+  if(!STU.rows) return null;
+  const out = [];
+  STU.rows.forEach(r=>{ if(r.p.role==="teacher") return; const fe = r.prog && r.prog.summary && r.prog.summary.fe; if(!fe) return;
+    const em = FIN.em.map(k=>{ const hits = (r.subs||[]).filter(x=>x.task===finTask(k) && String(x.prompt||"").indexOf(fe.id)>=0).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))); const x = hits[0];
+      if(!x) return null; const t = numScore(x.teacher_score); if(t!=null) return {v:t, by:"teacher"}; const a = aiNum({ai:x.ai_result}); return a!=null? {v:a, by:"ai"} : null; });
+    const got = em.filter(Boolean), all = got.length===3, total = all? Math.round(fe.bas+fe.gram+got.reduce((s,x)=>s+x.v*4,0)) : null;
+    out.push({name:r.p.full_name||r.p.email, at:fe.at, bas:fe.bas, gram:fe.gram, em, total, band: total!=null? finBand(total) : null, byTeacher: all && got.every(x=>x.by==="teacher")}); });
+  return out.sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
+}
+function finGuideBody(T, G){
+  const sec = (title, ...kids)=>h("div",{class:"stack",style:"gap:8px"}, h("h3",null,title), ...kids);
+  const table = (head, rows, cls)=>h("div",{class:"tbl-wrap"}, h("table",{class:cls||"format-table"}, h("thead",null,h("tr",null,...head.map(x=>h("th",null,x)))), h("tbody",null,...rows.map(r=>h("tr",null,...r.map((c,i)=>h("td",{class:i===0?"sec":""}, c)))))));
+  const E = BS.ets.email;
+  const format = sec("1 · Format and points",
+    table(["Part","Time","Points","Scored by"],[["1 · Build a Sentence (20)","15 min","20","Automatic (1 point each)"],["2 · Grammar in context (20)","15 min","20","Automatic (1 point each)"],["3 · Write an Email A, B, C","3 × 20 min","60","You, with the ETS guide: level 0 to 5 × 4 per email. The AI gives a provisional estimate."],["Total","90 min","100",""]]),
+    h("p",{class:"small muted"},"It unlocks after Day 17 of Writing I, or when you open it by hand (Teacher guide → Module switches → Test Simulator → Writing → Final evaluation). Each part has its own clock, and the answers are saved on the student’s device until they finish."));
+  const run = sec("2 · Running it",
+    h("ol",{class:"steps"}, ...[["Before","Tell students to block 90 minutes, use a computer (not a phone), and sign in with Google so their emails reach you."],["During","Nothing is shown about scores. Spell-check is off. If a student leaves, the clock keeps running, as on the real test."],["After","The student’s report shows the automatic scores at once. Emails appear in your Review queue as “Final W1 · Email A/B/C”."],["Scoring","Open the Review queue, choose the ETS level (0 to 5) for each email and, if you wish, the level of each category. Publish. The student’s total appears when all three emails have a score."]].map(r=>h("li",null,h("div",null,h("b",null,r[0]),h("span",null,r[1]))))));
+  const conv = sec("3 · From points to band",
+    table(["Total /100","Practice band","CEFR","What it suggests"],[["95–100","5.5–6","C2","Ready for the Writing section; polish timing."],["88–94","5","C1","Strong. Work on the weakest email category."],["80–87","4.5","C1","Good. Target accuracy and elaboration."],["71–79","4","B2+","Solid base. Review the weakest grammar topics, then practise emails."],["62–70","3.5","B2","Review clinics (Days 2–6) and repeat Email Days 7–9."],["53–61","3","B2","Needs structured work on sentences and email conventions."],["Under 53","≤ 2.5","B1 or lower","Repeat Writing I from the clinics; consider extra support."]]),
+    h("p",{class:"small muted"},"The conversion table is StratSix’s own practice model, not an official ETS conversion. Report it to students as a practice estimate."));
+  const scoring = sec("4 · Scoring the emails (ETS)",
+    h("p",{class:"small"},"ETS gives each response ONE whole level from 0 to 5 by choosing the description that fits best. The four categories below are read together to choose that level. They do not get separate scores, and they are not averaged. A .5 is only the course’s practice convention."),
+    table(["Level","Overall description","Elaboration","Word choice and syntax","Social conventions","Accuracy"], [5,4,3,2,1].map(l=>[l+" · "+BS.ets.names[l], E.overall[l], ...E.cats.map(c=>c.levels[l])])),
+    h("p",{class:"small muted"},"Paraphrased from the official ETS scoring guides: ",h("a",{href:BS.ets.url,target:"_blank",rel:"noopener"},"ETS TOEFL iBT test overview"),". Level 0: blank, off topic, not English or copied from the prompt."));
+  const emails = G? sec("5 · Email scoring notes and samples", ...T.emails.map((e,i)=>{ const g = G.emails[e.id];
+    return h("details",{class:"panel",id:"fin-g-email-"+e.id}, h("summary",{class:"q",style:"cursor:pointer"},"Email "+e.id+" · "+e.subject),
+      h("div",{class:"stack",style:"gap:10px"}, h("div",{html:e.scenario}), h("div",{class:"small"},"The email must:"), h("ul",{style:"margin:0;padding-left:1.2em"}, ...g.points.map(x=>h("li",null,x))), h("p",{class:"small"}, h("b",null,"Watch for: "), g.watch),
+        h("div",{class:"model"}, h("div",{class:"eyebrow"},"Level 5 · model response"), h("div",{html:e.model})),
+        ...g.samples.map(sm=>h("div",{class:"model",style:"border-left:4px solid var(--line-strong)"}, h("div",{class:"eyebrow"},"Level "+sm.level+" · "+BS.ets.names[sm.level]+" · "+words(sm.text)+" words"), h("div",{style:"white-space:pre-wrap"}, sm.text), h("div",{class:"small muted",style:"margin-top:8px"}, sm.why)))));
+  })) : sec("5 · Email scoring notes and samples", h("p",{class:"muted"},"The samples could not be loaded. Check your connection."));
+  const key = sec("6 · Answer key",
+    h("details",{class:"panel",id:"fin-key-bas"}, h("summary",{class:"q",style:"cursor:pointer"},"Part 1 · Build a Sentence (20)"), table(["#","Friend says","Correct sentence","Skill","Why"], T.bas.map((it,i)=>[String(i+1), it.ctx, basSentence(it), it.topic, h("span",{html:it.why})]))),
+    h("details",{class:"panel",id:"fin-key-gram"}, h("summary",{class:"q",style:"cursor:pointer"},"Part 2 · Grammar in context (20)"), table(["#","Question","Answer","Skill","Why"], T.gram.map((q,i)=>[String(i+1), h("span",{html:q.q}), q.o[qa(q)], q.topic, h("span",{html:q.why})]))));
+  const sheet = sec("7 · Scoring sheet",
+    h("p",{class:"small muted"},"Copy this template into your gradebook."),
+    h("pre",{class:"doc",style:"max-width:none;white-space:pre-wrap"},"Student: ______  Date: ______\nBuild a Sentence: __/20   Grammar in context: __/20   (automatic, shown in the report)\nEmail A: level __/5 → __/20   Email B: level __/5 → __/20   Email C: level __/5 → __/20\nTotal: __/100   Practice band: ___   Notes: ______"));
+  return h("div",{class:"stack",style:"gap:18px"}, format, run, conv, scoring, emails, key, sheet);
+}
+function finClassPanel(){
+  const rows = finClassRows();
+  const body = !rows? h("div",{class:"row"}, h("button",{class:"btn sm",type:"button",id:"fin-load",onclick:()=>loadStudents()},"Load class results"), h("span",{class:"small muted"},"Reads your students’ progress and submissions."))
+    : rows.length? h("div",{class:"tbl-wrap"}, h("table",{class:"format-table",id:"fin-class"}, h("thead",null,h("tr",null,...["Student","Finished","Sentences /20","Grammar /20","Email A","Email B","Email C","Total /100","Band"].map(x=>h("th",null,x)))), h("tbody",null, ...rows.map(r=>h("tr",null, h("td",{class:"sec"}, r.name), h("td",null, r.at? new Date(r.at).toLocaleDateString() : "–"), h("td",{class:"mono"}, String(r.bas)), h("td",{class:"mono"}, String(r.gram)), ...r.em.map(x=>h("td",{class:"mono"}, x? x.v+(x.by==="ai"?" (AI)":"") : "–")), h("td",{class:"mono"}, r.total==null? "–" : r.total+(r.byTeacher?"":" *")), h("td",{class:"mono"}, r.band==null? "–" : r.band.toFixed(1)))))))
+    : h("p",{class:"muted"},"No student has finished the final evaluation yet.");
+  return h("div",{class:"stack",style:"gap:8px"}, h("h3",null,"Class results"), body, rows && rows.some(r=>r.total!=null && !r.byTeacher)? h("p",{class:"small muted"},"* includes AI estimates. Score the emails in the Review queue to confirm it.") : null);
+}
+let FIN_OPEN = false;
+function finGuidePanel(){
+  const holder = h("div",{class:"stack",style:"gap:18px;margin-top:10px"}, h("p",{class:"muted small"},"Loading…")); let loaded = false;
+  const det = h("details",{class:"panel",style:"margin-top:16px",id:"fin-guide"}, h("summary",{style:"cursor:pointer"}, h("h2",{style:"display:inline"},"Final evaluation · Writing I"), h("span",{class:"small muted",style:"margin-left:8px"},"format, scoring, answer key, samples, class results")), holder);
+  const fill = ()=>{ if(loaded) return; loaded = true; finLoadGuide((T,G)=>{ holder.innerHTML = ""; if(!T){ holder.append(h("p",null,"The final evaluation could not be loaded. Check your connection.")); loaded = false; return; } holder.append(finClassPanel(), finGuideBody(T, G)); }); };
+  det.addEventListener("toggle",()=>{ FIN_OPEN = det.open; if(det.open) fill(); });
+  if(FIN_OPEN){ det.open = true; fill(); }
+  return det;
+}
+/*FINALGUIDE_END*/
 
 /* ---------- AI scoring in the Test Simulator (student's own Claude account) ---------- */
 function simAiErr(e){ const c = e && e.code;
@@ -13816,7 +14059,7 @@ function spkReport(list, sm, fl, how, warn){
 }
 
 function simHomeStrip(){
-  const p = SIM.plan.find(x=>SIM.built.includes(x.n) && simOpen(x) && !simState(x.n).done.length);
+  const p = SIM.plan.find(x=>!x.final && SIM.built.includes(x.n) && simOpen(x) && !simState(x.n).done.length);
   const done = SIM.plan.reduce((a,x)=>a+(simState(x.n).done.length?1:0),0);
   return h("div",{class:"panel",style:"margin-top:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between"},
     h("div",{class:"stack",style:"gap:4px;min-width:0"}, h("div",{class:"eyebrow"},"Test Simulator"), h("h3",null, p? "Next: Test "+p.n+" · "+(p.mod==="all"?"":scap(p.mod)+" ")+p.role : "Full-length practice tests"), h("div",{class:"small muted"}, done+" of "+SIM.plan.length+" tests completed · about 90 minutes each · adaptive Reading and Listening")),
@@ -15198,7 +15441,7 @@ function a11yLabel(root){
 }
 try{ new MutationObserver(()=>{ clearTimeout(a11yLabel._t); a11yLabel._t = setTimeout(()=>a11yLabel(),150); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 /* test hooks exist only when a test harness sets window.__BS_ENABLE_TEST before the page loads; nothing is exposed to students */
-if(window.__BS_ENABLE_TEST) window.__BS_TEST = {critRows, rubricReport, cleanRubric, stuAlerts, dayCells, heatClass, progressSummary, dayOverride, isUnlocked, modOpen, modCalc, loadGrants, setACC:c=>{ ACC = Object.assign({}, ACC_DEFAULT, c); }, getACC:()=>ACC, viewHash, parseHash, blkKey, buildCW, ssPost, ssGet, signedIn, syncNow, loadStudents, go, simOpen, simPlan, simLockText, getAcc:()=>ACC, setAcc:o=>{ ACC = Object.assign({}, ACC_DEFAULT, o||{}); }, rubricFor, aiNum, gapInfo, wordsOf, alignWords, whyBlock, repeatReport, reportFor, ctxLine, resultRows, resultStats, rowStatus, resultsPanel, fbCard, stuSubCard, STU, RESV, fs1, adoptSession, signOutGoogle, restoreProgress, syncLabel, syncDirty, S:()=>S, dayReqs, typingSeries, SYNC, timers:{clear(){ clearTimeout(_syncT); clearTimeout(_retryT); }}, save};
+if(window.__BS_ENABLE_TEST) window.__BS_TEST = {critRows, rubricReport, cleanRubric, stuAlerts, dayCells, heatClass, progressSummary, dayOverride, isUnlocked, modOpen, modCalc, loadGrants, setACC:c=>{ ACC = Object.assign({}, ACC_DEFAULT, c); }, getACC:()=>ACC, viewHash, parseHash, blkKey, buildCW, ssPost, ssGet, signedIn, syncNow, loadStudents, go, simOpen, simPlan, simLoad, simState, finBand, finTotals, finGrade, FIN, finClassRows, simLockText, getAcc:()=>ACC, setAcc:o=>{ ACC = Object.assign({}, ACC_DEFAULT, o||{}); }, rubricFor, aiNum, gapInfo, wordsOf, alignWords, whyBlock, repeatReport, reportFor, ctxLine, resultRows, resultStats, rowStatus, resultsPanel, fbCard, stuSubCard, STU, RESV, fs1, adoptSession, signOutGoogle, restoreProgress, syncLabel, syncDirty, S:()=>S, dayReqs, typingSeries, SYNC, timers:{clear(){ clearTimeout(_syncT); clearTimeout(_retryT); }}, save};
 })();
 
 </script>

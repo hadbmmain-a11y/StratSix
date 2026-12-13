@@ -36,7 +36,7 @@ async def main():
             await go({"name":"hard","sec":"listening","day":n}); res.append(("hard set Day %d renders"%n, "Extra Hard Set" in await page.inner_text("main")))
         await go({"name":"sec","sec":"listening","day":7}); res.append(("vocabulary cards render", await page.locator(".vocab-card").count()==15))
         await page.locator(".vocab-grid").first.screenshot(path="/tmp/port_vocab.png")
-        await go({"name":"sim"}); res.append(("simulator lists 23 tests", await page.locator(".sim-card").count()==23))
+        await go({"name":"sim"}); res.append(("simulator lists 24 tests (23 + the Writing I final evaluation)", await page.locator(".sim-card").count()==24))
         for n in range(16,24):
             ok=await page.evaluate("""n=>new Promise(r=>{const s=document.createElement('script');s.src='tests/t'+n+'.js';s.onload=()=>{const T=window.BS_TESTS[n];const c=a=>a.reduce((x,b)=>x+(b.t==='cw'?10:b.t==='cr'?1:b.qs.length),0);
               r(JSON.stringify([c(T.reading.m1),c(T.reading.up),c(T.reading.down),c(T.listening.m1),c(T.listening.up),c(T.listening.down),T.writing.bas.length,T.speaking.lr.items.length,T.speaking.iv.qs.length]))};s.onerror=()=>r('fail');document.head.append(s)})""",n)
