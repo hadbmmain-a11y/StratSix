@@ -123,6 +123,31 @@ async def main():
         cls = await tp.inner_text("#fin-class")
         res.append(("class results: Ana, 14, 15, total 77 band 4", "Ana Perez" in cls and "77" in cls and "14" in cls and "15" in cls))
         res.append(("no page errors (teacher)", not terrs))
+        # ---- only the teacher can open it, from the Writing I section
+        sp, serrs = await open_page(br, 'student', dbx={"submissions":[]})
+        r = await sp.evaluate("""(()=>{ const T = window.__BS_TEST; T.S().teacher = false; const out = {};
+          T.setAcc({writing:{mode:"open",s:"",e:""}}); ["reading","listening","writing","writing2","speaking"].forEach(s=>{ for(let d=1;d<=17;d++) T.S().days[s+"-"+d] = {done:true}; });
+          out.usual = T.simOpen(T.simPlan(101)); out.text = T.simLockText(T.simPlan(101));
+          T.setAcc({sim:{"101":"open"}}); out.open = T.simOpen(T.simPlan(101)); return out; })()""")
+        res.append(("never opens by the day rule, even after Day 17 everywhere", r["usual"] is False))
+        res.append(("locked text says the teacher has not opened it", "teacher has not opened" in r["text"]))
+        res.append(("opens when the teacher opens it", r["open"] is True))
+        await sp.evaluate("(()=>{ const T = window.__BS_TEST; T.setAcc({writing:{mode:'open',s:'',e:''}}); T.go({name:'writing', day:1}); })()") if False else None
+        await sp.evaluate("(()=>{ const T = window.__BS_TEST; T.setAcc({writing:{mode:'open',s:'',e:''}}); T.go({name:'sec', sec:'writing', day:1}); })()"); await sp.wait_for_timeout(600)
+        if await sp.locator("#fin-sec-card").count()==0:
+            await sp.evaluate("location.hash='#/writing'"); await sp.wait_for_timeout(600)
+        card = await sp.locator("#fin-sec-card").inner_text() if await sp.locator("#fin-sec-card").count() else ""
+        res.append(("Writing I shows the card, locked for students", "final evaluation" in card.lower() and "locked" in card.lower() and await sp.locator("#fin-sec-go").count()==0))
+        tp2, terr2 = await open_page(br, 'teacher', dbx={"profiles":PROF, "submissions":[], "progress":[]})
+        await tp2.evaluate("(()=>{ const T = window.__BS_TEST; T.setAcc({writing:{mode:'open',s:'',e:''}}); T.go({name:'sec', sec:'writing', day:1}); })()"); await tp2.wait_for_timeout(600)
+        if await tp2.locator("#fin-sec-card").count()==0:
+            await tp2.evaluate("location.hash='#/writing'"); await tp2.wait_for_timeout(600)
+        res.append(("teacher sees Open for students button", await tp2.locator("#fin-sec-toggle").count()==1 and "Open for students" in await tp2.locator("#fin-sec-toggle").inner_text()))
+        await tp2.evaluate("document.querySelector('#fin-sec-toggle').click()"); await tp2.wait_for_timeout(900)
+        ups = [c for c in await tp2.evaluate("window.__calls") if c[0]=='upsert' and isinstance(c[1], dict) and c[1].get("key")=="access"]
+        res.append(("opening publishes sim 101 = open", bool(ups) and ups[-1][1]["value"].get("sim",{}).get("101")=="open"))
+        await tp2.evaluate("(()=>{ const T = window.__BS_TEST; T.setAcc({writing:{mode:'open',s:'',e:''}, sim:{'101':'open'}}); T.go({name:'sec', sec:'writing', day:1}); })()"); await tp2.wait_for_timeout(500); res.append(("when open the card offers to close", "close for students" in (await tp2.locator("#fin-sec-card").inner_text()).lower()))
+        res.append(("no page errors (card)", not serrs and not terr2))
         await br.close()
     for k, v in res: print(("PASS " if v else "FAIL ") + k)
     print("ALL PASS" if all(v for _, v in res) else "SOME FAIL")

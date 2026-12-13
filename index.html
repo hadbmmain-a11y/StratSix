@@ -12367,7 +12367,7 @@ function viewSection(){
     if(done){ const b = dayBtns[day.n]; b && b.classList.add("done"); const nb = next && isUnlocked(sec,next.n) && dayBtns[next.n]; if(nb && nb.disabled){ nb.disabled=false; nb.classList.remove("locked"); nb.removeAttribute("title"); nb.querySelector(".day-num").textContent = String(next.n).padStart(2,"0"); nb.querySelector(".day-sub").textContent = next.task; } const o = next && isUnlocked(sec,next.n) && sel.querySelector('option[value="'+next.n+'"]'); if(o){ o.disabled=false; o.textContent = "Day "+next.n+" · "+next.title; } }
   }
   onSaveHook = refresh; refresh();
-  return h("main",{class:"page"}, h("div",{class:"desk"}, track, h("div",{class:"sheet"}, sel, head, ...stages, foot)));
+  return h("main",{class:"page"}, h("div",{class:"desk"}, track, h("div",{class:"sheet"}, sel, head, VIEW.sec==="writing"? finSectionCard() : null, ...stages, foot)));
 }
 
 /* Side menu of a section: days, with an Extra Set entry under each day that has one */
@@ -13051,8 +13051,8 @@ let simIv = null, simAuto = false;
 function simState(n){ S.sim = S.sim || {}; return S.sim[n] = S.sim[n] || {cur:null, done:[]}; }
 function simPlan(n){ return SIM.plan.find(p=>p.n===n); }
 function simManual(p){ const v = ((ACC && ACC.sim)||{})[String(p.n)]; return v==="open" || v==="locked"? v : "auto"; }
-function simOpen(p){ if(S.teacher) return true; const man = simManual(p); if(man==="open") return true; if(man==="locked") return false; if(p.mod!=="all" && !modOpen(p.mod)) return false; if(p.mod==="all") return SECS.every(s=>!!(S.days[dayKey(s,17)]||{}).done); return !p.after || !!(S.days[dayKey(p.mod,p.after)]||{}).done; }
-function simLockText(p){ if(simManual(p)==="locked") return "Your teacher has not opened this test yet."; if(p.mod!=="all" && !modOpen(p.mod)) return modLockText(p.mod); return p.mod==="all" ? "Unlocks when you complete Day 17 in all five modules" : "Unlocks when you complete "+scap(p.mod)+" Day "+p.after; }
+function simOpen(p){ if(S.teacher) return true; const man = simManual(p); if(p.final) return man==="open"; if(man==="open") return true; if(man==="locked") return false; if(p.mod!=="all" && !modOpen(p.mod)) return false; if(p.mod==="all") return SECS.every(s=>!!(S.days[dayKey(s,17)]||{}).done); return !p.after || !!(S.days[dayKey(p.mod,p.after)]||{}).done; }
+function simLockText(p){ if(p.final) return "Your teacher has not opened this evaluation yet."; if(simManual(p)==="locked") return "Your teacher has not opened this test yet."; if(p.mod!=="all" && !modOpen(p.mod)) return modLockText(p.mod); return p.mod==="all" ? "Unlocks when you complete Day 17 in all five modules" : "Unlocks when you complete "+scap(p.mod)+" Day "+p.after; }
 function simLoad(n, cb){
   const B = window.BS_TESTS = window.BS_TESTS || {};
   if(B[n]){ cb(B[n]); return; }
@@ -13747,7 +13747,7 @@ function finGuideBody(T, G){
   const E = BS.ets.email;
   const format = sec("1 · Format and points",
     table(["Part","Time","Points","Scored by"],[["1 · Build a Sentence (20)","15 min","20","Automatic (1 point each)"],["2 · Grammar in context (20)","15 min","20","Automatic (1 point each)"],["3 · Write an Email A, B, C","3 × 20 min","60","You, with the ETS guide: level 0 to 5 × 4 per email. The AI gives a provisional estimate."],["Total","90 min","100",""]]),
-    h("p",{class:"small muted"},"It unlocks after Day 17 of Writing I, or when you open it by hand (Teacher guide → Module switches → Test Simulator → Writing → Final evaluation). Each part has its own clock, and the answers are saved on the student’s device until they finish."));
+    h("p",{class:"small muted"},"It never opens by itself. Only you can open it: use “Open for students” on the Final evaluation card at the top of any Writing I day (it is also the Final evaluation button in Teacher guide → Module switches → Test Simulator). Each part has its own clock, and the answers are saved on the student’s device until they finish."));
   const run = sec("2 · Running it",
     h("ol",{class:"steps"}, ...[["Before","Tell students to block 90 minutes, use a computer (not a phone), and sign in with Google so their emails reach you."],["During","Nothing is shown about scores. Spell-check is off. If a student leaves, the clock keeps running, as on the real test."],["After","The student’s report shows the automatic scores at once. Emails appear in your Review queue as “Final W1 · Email A/B/C”."],["Scoring","Open the Review queue, choose the ETS level (0 to 5) for each email and, if you wish, the level of each category. Publish. The student’s total appears when all three emails have a score."]].map(r=>h("li",null,h("div",null,h("b",null,r[0]),h("span",null,r[1]))))));
   const conv = sec("3 · From points to band",
@@ -13777,6 +13777,34 @@ function finClassPanel(){
     : rows.length? h("div",{class:"tbl-wrap"}, h("table",{class:"format-table",id:"fin-class"}, h("thead",null,h("tr",null,...["Student","Finished","Sentences /20","Grammar /20","Email A","Email B","Email C","Total /100","Band"].map(x=>h("th",null,x)))), h("tbody",null, ...rows.map(r=>h("tr",null, h("td",{class:"sec"}, r.name), h("td",null, r.at? new Date(r.at).toLocaleDateString() : "–"), h("td",{class:"mono"}, String(r.bas)), h("td",{class:"mono"}, String(r.gram)), ...r.em.map(x=>h("td",{class:"mono"}, x? x.v+(x.by==="ai"?" (AI)":"") : "–")), h("td",{class:"mono"}, r.total==null? "–" : r.total+(r.byTeacher?"":" *")), h("td",{class:"mono"}, r.band==null? "–" : r.band.toFixed(1)))))))
     : h("p",{class:"muted"},"No student has finished the final evaluation yet.");
   return h("div",{class:"stack",style:"gap:8px"}, h("h3",null,"Class results"), body, rows && rows.some(r=>r.total!=null && !r.byTeacher)? h("p",{class:"small muted"},"* includes AI estimates. Score the emails in the Review queue to confirm it.") : null);
+}
+/* Writing I final evaluation: card inside the Writing I section. Only the teacher can open it. */
+function finSectionCard(){
+  const p = simPlan(101); if(!p) return null;
+  const isT = !!(S.teacher || (S.account && S.account.role==="teacher")); const st = simState(101), man = simManual(p), isOpen = man==="open", last = st.done[st.done.length-1];
+  const msg = h("span",{class:"small muted",id:"fin-sec-msg"});
+  const pill = isT? h("span",{class:"pill "+(isOpen?"ok":"plain")}, isOpen? "Open for students" : "Closed for students") : isOpen? h("span",{class:"pill ok"}, st.cur? "In progress" : last? "Completed" : "Open") : h("span",{class:"pill plain",html:LOCK_SVG+" Locked"});
+  const go_ = (label, fn)=>h("button",{class:"btn primary sm",type:"button",id:"fin-sec-go",onclick:fn}, label);
+  let act = [];
+  if(S.teacher || isOpen){
+    act.push(st.cur? go_("Resume", ()=>{ simAuto = true; go({name:"simrun",n:101}); }) : last? h("button",{class:"btn sm",type:"button",id:"fin-sec-go",onclick:()=>go({name:"simreport",n:101,i:st.done.length-1})},"See my report") : go_(S.teacher? "Preview" : "Start the evaluation", ()=>go({name:"simrun",n:101})));
+    if(last && !st.cur && !S.teacher) act.push(h("button",{class:"btn sm ghost",type:"button",onclick:()=>go({name:"simrun",n:101})},"Take it again"));
+  }
+  if(isT){
+    const tg = h("button",{class:"btn sm "+(isOpen?"red":"primary"),type:"button",id:"fin-sec-toggle"}, isOpen? "Close for students" : "Open for students");
+    tg.addEventListener("click", async ()=>{
+      tg.disabled = true; msg.textContent = "Saving…";
+      try{
+        if(!(S.account && S.account.role==="teacher")) throw {code:"nokey"};
+        const cfg = JSON.parse(JSON.stringify(ACC)); cfg.sim = cfg.sim||{}; if(isOpen) delete cfg.sim["101"]; else cfg.sim["101"] = "open"; if(!Object.keys(cfg.sim).length) delete cfg.sim;
+        await ssPost({action:"access", cfg}); ACC = Object.assign({}, ACC_DEFAULT, cfg); render();
+      }catch(e){ tg.disabled = false; msg.textContent = (e && e.code==="nokey")? "Sign in with the teacher Google account first." : ((e && e.message) || "Not saved. Try again."); }
+    });
+    act.push(tg);
+  }
+  return h("div",{class:"panel stack",id:"fin-sec-card",style:"gap:8px"}, h("div",{class:"row",style:"justify-content:space-between"}, h("span",{class:"eyebrow"},"Final evaluation"), pill),
+    h("h3",null,"Writing I · Final evaluation"), h("p",{class:"small muted",style:"margin:0"}, "90 minutes · 20 sentences, 20 grammar questions and 3 emails · scored out of 100. "+(isT? "Students cannot open it until you do." : isOpen? "" : "Your teacher will open it when it is time.")),
+    h("div",{class:"row",style:"gap:8px;flex-wrap:wrap"}, ...act, msg));
 }
 let FIN_OPEN = false;
 function finGuidePanel(){
@@ -15441,7 +15469,7 @@ function a11yLabel(root){
 }
 try{ new MutationObserver(()=>{ clearTimeout(a11yLabel._t); a11yLabel._t = setTimeout(()=>a11yLabel(),150); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 /* test hooks exist only when a test harness sets window.__BS_ENABLE_TEST before the page loads; nothing is exposed to students */
-if(window.__BS_ENABLE_TEST) window.__BS_TEST = {critRows, rubricReport, cleanRubric, stuAlerts, dayCells, heatClass, progressSummary, dayOverride, isUnlocked, modOpen, modCalc, loadGrants, setACC:c=>{ ACC = Object.assign({}, ACC_DEFAULT, c); }, getACC:()=>ACC, viewHash, parseHash, blkKey, buildCW, ssPost, ssGet, signedIn, syncNow, loadStudents, go, simOpen, simPlan, simLoad, simState, finBand, finTotals, finGrade, FIN, finClassRows, simLockText, getAcc:()=>ACC, setAcc:o=>{ ACC = Object.assign({}, ACC_DEFAULT, o||{}); }, rubricFor, aiNum, gapInfo, wordsOf, alignWords, whyBlock, repeatReport, reportFor, ctxLine, resultRows, resultStats, rowStatus, resultsPanel, fbCard, stuSubCard, STU, RESV, fs1, adoptSession, signOutGoogle, restoreProgress, syncLabel, syncDirty, S:()=>S, dayReqs, typingSeries, SYNC, timers:{clear(){ clearTimeout(_syncT); clearTimeout(_retryT); }}, save};
+if(window.__BS_ENABLE_TEST) window.__BS_TEST = {critRows, rubricReport, cleanRubric, stuAlerts, dayCells, heatClass, progressSummary, dayOverride, isUnlocked, modOpen, modCalc, loadGrants, setACC:c=>{ ACC = Object.assign({}, ACC_DEFAULT, c); }, getACC:()=>ACC, viewHash, parseHash, blkKey, buildCW, ssPost, ssGet, signedIn, syncNow, loadStudents, go, simOpen, simPlan, simLoad, simState, finBand, finTotals, finGrade, FIN, finClassRows, finSectionCard, VIEW:()=>VIEW, simLockText, getAcc:()=>ACC, setAcc:o=>{ ACC = Object.assign({}, ACC_DEFAULT, o||{}); }, rubricFor, aiNum, gapInfo, wordsOf, alignWords, whyBlock, repeatReport, reportFor, ctxLine, resultRows, resultStats, rowStatus, resultsPanel, fbCard, stuSubCard, STU, RESV, fs1, adoptSession, signOutGoogle, restoreProgress, syncLabel, syncDirty, S:()=>S, dayReqs, typingSeries, SYNC, timers:{clear(){ clearTimeout(_syncT); clearTimeout(_retryT); }}, save};
 })();
 
 </script>
