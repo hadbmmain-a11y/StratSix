@@ -12303,6 +12303,7 @@ function dayReqs(sec, day){
       case "reflect": { const a = S.reflect[key]||[]; ok = b.prompts.every((_,i)=>(a[i]||"").trim().length>=3); break; }
     }
     if(ok!==null) out.push({label:(st.title||STAGE[st.kind])+": "+REQ_LABEL[b.t], ok, id:"blk-"+key, si});
+    if(b.t==="write" && b.reading) out.push({label:(st.title||STAGE[st.kind])+": read the background", ok:!!(S.reading||{})[key], id:"blk-"+key, si});
   }));
   const sc = []; day.stages.forEach((st,si)=>st.blocks.forEach((b,bi)=>{ if(ACC_TYPES.includes(b.t)){ const k = blkKey(day,dk,si,bi); sc.push({k, r:S.res[k], label:(st.title||STAGE[st.kind])}); } }));
   if(sc.length){
@@ -15510,6 +15511,80 @@ function a11yLabel(root){
   }); }catch(e){}
 }
 try{ new MutationObserver(()=>{ clearTimeout(a11yLabel._t); a11yLabel._t = setTimeout(()=>a11yLabel(),150); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+/*RGATE_PATCH_START*/
+/* ===== READING GATE: a background reading with a 2-minute timer that must be read before an Academic Discussion ===== */
+(function(){
+  const MIN_SECS = 120;
+  try{
+    const READINGS = [{"day": 1, "match": "record their lectures", "title": "Recorded lectures", "text": "Lecture capture involves recording a class, typically with audio and slides, and making it accessible on the university's online platform. Many institutions adopted it extensively during remote teaching and retained it afterward. Students can revisit a lecture to consolidate their notes, prepare for examinations or catch up after an illness. The practice may be particularly beneficial to those studying in a second language, who can pause, replay and look up unfamiliar terms. Learners who combine study with employment or caring responsibilities also gain flexibility. Detractors, however, fear that attendance will decline when content is always available online. Discussion may become stilted if fewer students attend, and being recorded can inhibit some people from asking questions. There are practical implications as well: storage and staff time cost money, and universities must clarify who owns the recordings and who may distribute them. Research on the effect on grades is inconclusive, and outcomes appear to depend on whether students use recordings as a supplement to, or a substitute for, the live session. When you write about this topic, consider the diverse needs of different learners and what a live lecture offers that a video cannot, such as immediate questions and contact with peers.", "vocab": ["detractors", "stilted", "inhibit", "implications", "inconclusive", "supplement"]}, {"day": 1, "match": "work for several different companies", "title": "Changing employers during a career", "text": "A generation ago, workers in industrialized economies commonly anticipated spending their entire careers with a single employer and retiring on a pension. Today, frequent job changes are far more usual, and many people alternate between permanent posts, short contracts and freelance work. Several factors underlie this shift: rapid technological change, the contraction of traditional industries, more flexible labor markets and a younger workforce that often prioritizes variety and development over loyalty. For employees, moving can lead to higher pay, transferable skills and a broader professional network, and it allows them to escape an unsuitable role. Conversely, it may entail reduced job security, intervals without income and weaker access to benefits, such as pensions and paid leave, which usually accrue with length of service. Employers are affected too. They may lose experienced staff and the investment made in training, yet they can also benefit from fresh perspectives brought by newcomers. Whether the trend is predominantly positive may depend on a worker's age, profession and country, and on the safeguards that legislation provides. In your post, you could contrast the position of young graduates with that of employees nearing retirement, and consider who is most vulnerable to instability.", "vocab": ["anticipated", "underlie", "contraction", "prioritizes", "transferable", "entail", "accrue", "safeguards", "vulnerable"]}, {"day": 1, "match": "ban advertisements for unhealthy food", "title": "Banning advertisements for unhealthy food", "text": "Advertising shapes appetites, and children are especially susceptible because they cannot always recognize persuasion. Public health researchers have linked frequent exposure to promotions for fast food and sugary drinks with children's food preferences and with their demands on parents. Childhood obesity is a growing concern in many countries, and it is associated with later conditions such as type 2 diabetes. Some governments have therefore curbed such advertising, for example by limiting it during children's programs or at peak viewing hours; Chile and the United Kingdom have adopted rules of this kind. Proponents argue that the measures protect children who are too young to discern marketing techniques and relieve parents of constant pressure. Opponents counter that diet is shaped by many variables, including family habits, income and exercise, so a ban may have only a marginal effect. Broadcasters and food companies also cite lost revenue and the principle of commercial free speech. Underlying the debate is a question of responsibility: should the state intervene, or should families decide? When you respond, consider who is most affected, what evidence would demonstrate that a ban works, and whether alternatives such as education might achieve the same aim with fewer drawbacks.", "vocab": ["susceptible", "curbed", "proponents", "discern", "marginal", "drawbacks"]}, {"day": 2, "match": "reducing the amount of homework", "title": "Giving students less homework", "text": "Homework has been a fixture of schooling for generations, yet its value is contested. Proponents maintain that practice outside class helps students retain material, fosters independence and teaches time management. Critics emphasize the strain it imposes, particularly on students who already spend a long day at school, and argue that heavy assignments encroach on sleep, exercise, family life and hobbies. Some research suggests that the benefits are more pronounced for older students than for young children, and that quality matters more than quantity: a brief, focused task may be more valuable than hours of repetitive exercises. Another concern is equity. Students with a quiet room, a computer and parents who can assist have a clear advantage over those lacking such resources. In recent years, education systems in several countries have reduced homework or altered its form, for instance by replacing written exercises with reading or projects. Teachers sometimes fear that less homework will leave insufficient time to cover the curriculum. When you discuss this topic, consider the age of the students, the nature of the tasks, and the balance between academic attainment and well-being, and whether any change would disproportionately affect disadvantaged pupils.", "vocab": ["fixture", "contested", "proponents", "encroach", "pronounced", "equity", "attainment", "disproportionately"]}, {"day": 2, "match": "charging a fee to drive in the center", "title": "Fees for driving in the city center", "text": "A congestion charge is a fee levied on drivers entering a busy area, usually a city center, at certain times. The objectives are to reduce traffic, alleviate air pollution and noise, and generate revenue for public transport. London introduced a charge in 2003, Stockholm and Singapore operate comparable systems, and New York launched a scheme covering part of Manhattan in 2025. Reports from such cities generally describe fewer vehicles entering the zone, although the scale of the reduction varies. Advocates argue that drivers should bear the cost of the space they occupy and the pollution they cause, and that the income can upgrade buses and trains. Critics contend that the fee is regressive, since lower-income drivers may lack a practical alternative, and that businesses inside the zone could forfeit customers. Success depends heavily on the quality of public transport: where buses and trains are inadequate, people may simply pay and continue driving. Others raise privacy concerns, because cameras record every vehicle that enters. Exemptions, residents' discounts and the precise level of the fee are crucial details. When you write, consider who stands to gain, who bears the cost, and what a city must provide before such a charge can be considered equitable.", "vocab": ["alleviate", "advocates", "regressive", "forfeit", "exemptions", "equitable"]}, {"day": 2, "match": "extra day off per month for mental health", "title": "A monthly day off for mental health", "text": "Conditions such as anxiety and depression are prevalent causes of absence and reduced performance at work. Employers in several countries have begun to introduce wellness days, additional paid leave, counseling or flexible hours. A monthly day off for mental health would give employees a regular opportunity to recover before stress becomes debilitating. Advocates claim that it signals that psychological health is taken as seriously as physical health, and that it may mitigate burnout, absenteeism and staff turnover. Some companies that trialed shorter weeks or extra leave reported improved morale, although the evidence on productivity is mixed. Skeptics raise practical objections. Small businesses may find the cost prohibitive, and teams may struggle to cover for absent colleagues. Others question whether a day off addresses the root cause, since excessive workloads, vague expectations or poor management may be the real culprit. There is also an issue of fairness and trust: how would employers determine who needs the day, and should it be universal? When you write, consider company size, the nature of the job, and alternatives such as flexible scheduling or confidential support services. You might also assess whether a blanket policy is more effective than individual arrangements.", "vocab": ["prevalent", "debilitating", "advocates", "mitigate", "skeptics", "prohibitive", "root cause", "culprit"]}];
+    const w2 = BS.sections.writing2;
+    if(w2){ READINGS.forEach(r=>{ const d = w2.days.find(x=>x.n===r.day); if(!d) return; d.stages.forEach(s=>s.blocks.forEach(b=>{ if(b.t==="write" && b.kind==="discussion" && !b.reading && String(b.question||"").indexOf(r.match)>=0) b.reading = {title:r.title, text:r.text, vocab:r.vocab}; })); }); }
+  }catch(e){}
+  const css = document.createElement("style");
+  css.textContent = `
+  .rg-bar{border:1px solid var(--line-strong);border-radius:10px;padding:14px;display:grid;gap:8px;background:var(--accent-soft)}
+  .rg-bar .rg-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .rg-bar.done{background:var(--ground)}
+  .rg-lock{border:1px dashed var(--line-strong);border-radius:10px;padding:18px;text-align:center;color:var(--muted)}
+  .rg-back{position:fixed;inset:0;background:rgba(10,20,30,.55);z-index:900;display:grid;place-items:center;padding:16px}
+  .rg-win{background:var(--paper,#fff);color:var(--ink,#16202a);width:min(720px,100%);max-height:min(88vh,760px);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden}
+  .rg-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line);background:var(--ground)}
+  .rg-head h3{margin:2px 0 0;font-size:1.25rem}
+  .rg-x{border:1px solid var(--line-strong);background:#fff;border-radius:8px;width:34px;height:34px;font-size:1.1rem;cursor:pointer}
+  .rg-body{padding:18px;overflow:auto;display:grid;gap:14px;font-size:1.02rem;line-height:1.65}
+  .rg-body p{margin:0}
+  .rg-body mark{background:var(--gold-soft,#fbeab8);color:inherit;border-radius:4px;padding:0 3px;font-weight:600}
+  .rg-vocab{display:flex;flex-wrap:wrap;gap:6px}
+  .rg-vocab span{font-family:var(--f-mono);font-size:.78rem;background:var(--accent-soft);color:var(--accent);padding:3px 9px;border-radius:99px}
+  .rg-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;background:var(--ground)}
+  .rg-clock{font-family:var(--f-mono);font-size:1.4rem;font-weight:700;color:var(--accent);min-width:3.2ch}
+  .rg-prog{height:6px;background:var(--line);border-radius:6px;overflow:hidden;width:160px}
+  .rg-prog i{display:block;height:6px;width:0;background:var(--accent);transition:width .4s}
+  `;
+  document.head.append(css);
+  const base = R.write;
+  R.write = (b, ctx) => {
+    const inner = base(b, ctx);
+    if(!b.reading || b.kind!=="discussion") return inner;
+    S.reading = S.reading || {};
+    const key = ctx.key; const rd = b.reading;
+    const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    const hi = (txt)=>{ let out = esc(txt); rd.vocab.forEach(v=>{ const re = new RegExp("(^|[^A-Za-z-])("+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g,"\\s+")+")(?![A-Za-z-])","gi"); out = out.replace(re,(m,a,w)=>a+"<mark>"+w+"</mark>"); }); return out; };
+    const bar = h("div",{class:"rg-bar"}); const lock = h("div",{class:"rg-lock"}, "Read the background first. The discussion opens when you finish.");
+    const wrap = h("div",{class:"stack"});
+    const isRead = ()=> !!S.reading[key] || !!S.teacher;
+    const paint = ()=>{
+      const ok = !!S.reading[key];
+      bar.className = "rg-bar"+(ok?" done":""); bar.replaceChildren(
+        h("div",{class:"rg-row"}, h("div",null, h("div",{class:"eyebrow"},"Step 1 · Background reading · 2-minute timer"), h("b",null, rd.title)),
+          h("button",{class:"btn "+(ok?"sm":"primary"),type:"button",onclick:openWin}, ok? "Read it again" : "Open the reading")),
+        h("div",{class:"small muted"}, ok? "✓ Read. You can open it again at any time while you write." : (S.teacher? "Teacher preview: students must read this before the discussion unlocks." : "Read this first. A 2-minute timer runs while the reading is open, then you can continue.")));
+      inner.hidden = !isRead(); lock.hidden = isRead();
+    };
+    function openWin(){
+      const done = !!S.reading[key]; let secs = done? 0 : MIN_SECS, iv = null;
+      const body = h("div",{class:"rg-body"}, h("p",{html:hi(rd.text)}), h("div",null, h("div",{class:"eyebrow",style:"margin-bottom:6px"},"Key vocabulary (C1–C2)"), h("div",{class:"rg-vocab"}, ...rd.vocab.map(v=>h("span",null,v)))));
+      const prog = h("i"); const msg = h("span",{class:"small muted"}); const clock = h("span",{class:"rg-clock"});
+      const ok = h("button",{class:"btn primary",type:"button",disabled:!done}, done? "Close" : "I have read this");
+      const close = ()=>{ clearInterval(iv); back.remove(); document.removeEventListener("keydown",onKey); };
+      const onKey = e=>{ if(e.key==="Escape") close(); };
+      const mmss = n => Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+      const upd = ()=>{ const ready = secs<=0; ok.disabled = !ready && !done; prog.style.width = done? "100%" : Math.round(100*(1-Math.max(0,secs)/MIN_SECS))+"%";
+        clock.textContent = done? "" : (ready? "0:00" : mmss(secs)); clock.hidden = done;
+        msg.textContent = done? "" : (ready? "Time is up. Press “I have read this” to continue." : "Keep reading. The button opens when the timer ends."); };
+      ok.addEventListener("click",()=>{ if(!done){ S.reading[key] = {at:new Date().toISOString()}; save(); toast("Reading complete. The discussion is open."); } close(); paint(); });
+      const x = h("button",{class:"rg-x",type:"button","aria-label":"Close the reading",onclick:close},"×");
+      const win = h("div",{class:"rg-win",role:"dialog","aria-modal":"true","aria-label":"Background reading"}, h("div",{class:"rg-head"}, h("div",null, h("div",{class:"eyebrow"},"Background reading"), h("h3",null,rd.title)), x), body, h("div",{class:"rg-foot"}, h("div",{class:"row"}, clock, h("div",{class:"rg-prog"},prog), msg), ok));
+      const back = h("div",{class:"rg-back"}, win); back.addEventListener("click",e=>{ if(e.target===back) close(); });
+      document.body.append(back); document.addEventListener("keydown",onKey);
+      upd();
+      if(!done) iv = setInterval(()=>{ secs--; upd(); if(secs<=0) clearInterval(iv); },1000);
+    }
+    wrap.append(bar, lock, inner); paint(); return wrap;
+  };
+})();
+
+/*RGATE_PATCH_END*/
 /* test hooks exist only when a test harness sets window.__BS_ENABLE_TEST before the page loads; nothing is exposed to students */
 if(window.__BS_ENABLE_TEST) window.__BS_TEST = {critRows, rubricReport, cleanRubric, stuAlerts, dayCells, heatClass, progressSummary, dayOverride, isUnlocked, modOpen, modCalc, loadGrants, setACC:c=>{ ACC = Object.assign({}, ACC_DEFAULT, c); }, getACC:()=>ACC, viewHash, parseHash, blkKey, buildCW, ssPost, ssGet, signedIn, syncNow, loadStudents, go, simOpen, simPlan, simLoad, simState, finBand, finTotals, finGrade, FIN, finClassRows, finSectionCard, VIEW:()=>VIEW, simLockText, getAcc:()=>ACC, setAcc:o=>{ ACC = Object.assign({}, ACC_DEFAULT, o||{}); }, rubricFor, aiNum, gapInfo, wordsOf, alignWords, whyBlock, repeatReport, reportFor, ctxLine, resultRows, resultStats, rowStatus, resultsPanel, fbCard, stuSubCard, STU, RESV, fs1, adoptSession, signOutGoogle, restoreProgress, syncLabel, syncDirty, S:()=>S, dayReqs, typingSeries, SYNC, timers:{clear(){ clearTimeout(_syncT); clearTimeout(_retryT); }}, save};
 })();
