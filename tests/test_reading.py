@@ -60,6 +60,11 @@ async def main():
         chk("first discussion opens, others stay hidden", hid[0]==False and hid[1]==True and hid[2]==True, hid)
         again = await page.evaluate("(()=>{ document.querySelector('.rg-bar button').click(); const b=document.querySelector('.rg-foot .btn.primary'); const o={dis:b.disabled, txt:b.textContent, clock:document.querySelector('.rg-clock').hidden}; document.querySelector('.rg-x').click(); return o; })()")
         chk("re-opening after reading has no timer", (not again["dis"]) and again["clock"], again)
+        # Day 2 as a student: all three discussions locked until the reading is done
+        await page.evaluate("(()=>{ window.__BS_TEST.S().reading={}; window.__BS_TEST.S().teacher=false; window.__BS_TEST.go({name:'sec',sec:'writing2',day:2}); })()")
+        await page.wait_for_timeout(800)
+        d2 = await page.evaluate("[...document.querySelectorAll('.rg-bar')].map(b=>[b.nextElementSibling.nextElementSibling.hidden, b.nextElementSibling.nextElementSibling.querySelectorAll('textarea').length])")
+        chk("Day 2 student: 3 discussions locked before reading", len(d2)==3 and all(x[0] for x in d2), d2)
         # teacher preview bypass
         await page.evaluate("(()=>{ window.__BS_TEST.S().teacher=true; window.__BS_TEST.go({name:'sec',sec:'writing2',day:2}); })()")
         await page.wait_for_timeout(700)
