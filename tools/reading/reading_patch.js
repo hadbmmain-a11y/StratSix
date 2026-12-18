@@ -4,7 +4,7 @@
   try{
     const READINGS = /*READINGS_JSON*/[];
     const w2 = BS.sections.writing2;
-    if(w2){ READINGS.forEach(r=>{ const d = w2.days.find(x=>x.n===r.day); if(!d) return; d.stages.forEach(s=>s.blocks.forEach(b=>{ if(b.t==="write" && b.kind==="discussion" && !b.reading && String(b.question||"").indexOf(r.match)>=0) b.reading = {title:r.title, text:r.text, vocab:r.vocab}; })); }); }
+    if(w2){ READINGS.forEach(r=>{ const d = w2.days.find(x=>x.n===r.day); if(!d) return; let n = -1; d.stages.forEach(s=>s.blocks.forEach(b=>{ if(!(b.t==="write" && b.kind==="discussion")) return; n++; if(b.reading) return; const hit = (r.n!=null)? (r.n===n) : (String(b.question||"").indexOf(r.match)>=0); if(hit) b.reading = {id:r.id, title:r.title, text:r.text, vocab:r.vocab}; })); }); }
   }catch(e){}
   const css = document.createElement("style");
   css.textContent = `
@@ -33,7 +33,7 @@
     const inner = base(b, ctx);
     if(!b.reading || b.kind!=="discussion") return inner;
     S.reading = S.reading || {};
-    const key = ctx.key; const rd = b.reading;
+    const rd = b.reading; const key = rd.id? "rd:"+rd.id : ctx.key; /* a topic that repeats on several days is read once */
     const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     const hi = (txt)=>{ let out = esc(txt); rd.vocab.forEach(v=>{ const re = new RegExp("(^|[^A-Za-z-])("+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g,"\\s+")+")(?![A-Za-z-])","gi"); out = out.replace(re,(m,a,w)=>a+"<mark>"+w+"</mark>"); }); return out; };
     const bar = h("div",{class:"rg-bar"}); const lock = h("div",{class:"rg-lock"}, "Read the background first. The discussion opens when you finish.");

@@ -89,5 +89,49 @@
    "root cause",
    "culprit"
   ]
+ },
+ {
+  "day": 3,
+  "n": 0,
+  "id": "t7",
+  "title": "Improving public health: education or laws and taxes",
+  "text": "Governments have several instruments for discouraging behavior that harms health, such as smoking, poor diet or inactivity. Education campaigns seek to inform and persuade through posters, school programs and public messages about nutrition. Laws and taxes operate differently, by altering the price or availability of a product. Tobacco duties and smoking bans are familiar examples, and many countries now tax sugary drinks. Proponents of education stress that it respects personal autonomy and builds lasting knowledge. Detractors note that information alone tends to change habits slowly, particularly when unhealthy products are cheap and aggressively advertised. Supporters of fiscal and legal measures cite evidence that higher prices curb consumption of items such as tobacco, and point out that regulations apply to everyone. Opponents dismiss such measures as paternalistic, argue that they place the heaviest burden on poorer households and warn that people may simply substitute other unhealthy products. Many experts recommend a combination of both, since education can foster public acceptance of new rules. When you write, specify the kind of behavior you will discuss and justify why one approach could reach more people or endure longer than the other, supporting your claim with a convincing example.",
+  "vocab": [
+   "proponents",
+   "autonomy",
+   "detractors",
+   "curb",
+   "paternalistic",
+   "foster"
+  ]
+ },
+ {
+  "day": 3,
+  "n": 1,
+  "id": "t8",
+  "title": "Homework in primary school",
+  "text": "Primary school pupils are generally between about six and twelve years old, and the debate about homework in these years differs from the one concerning secondary school. Younger children have shorter attention spans, tire easily and need time for play, which many psychologists regard as essential for social and physical development. Reviews of the research have often found negligible academic benefit for young pupils, although some studies suggest that brief tasks help children cultivate routines such as organization and responsibility. Supporters add that homework keeps parents informed about the curriculum and reinforces early reading and arithmetic. Critics respond that it can provoke conflict at home and cause stress for children and parents alike. It may also widen inequality, because pupils with well-educated parents often receive more guidance. Some schools have replaced assignments with daily reading or voluntary activities. Policies vary considerably: Finland is often described as setting little homework in the early grades, whereas other countries expect regular daily work. Teachers and parents may also disagree about what constitutes a reasonable amount. In your post, consider the child's age, the purpose of the task, the role of parents, and whether the evidence is sufficiently strong to justify abolishing homework altogether.",
+  "vocab": [
+   "negligible",
+   "cultivate",
+   "reinforces",
+   "provoke"
+  ]
+ },
+ {
+  "day": 3,
+  "n": 2,
+  "id": "t9",
+  "title": "Tax benefits for international companies",
+  "text": "Cities and regions compete to attract investment. One familiar mechanism is the tax incentive: a company that agrees to build a factory or office may receive reduced taxes, free land or other concessions for a set period. Proponents argue that large employers create jobs, bring new technology and stimulate demand for local suppliers, restaurants and housing. Critics maintain that the benefits are frequently overstated, that the city forgoes revenue it needs for schools and transport, and that firms may relocate once the incentive expires. Another concern is fairness: small local businesses rarely receive comparable help, although together they may employ more people and reinvest their profits in the community. Support for them can take the form of grants, subsidized loans, simpler regulation or training. Economists often invoke the notion of opportunity cost, the idea that money spent on one policy cannot be used for another. Evidence varies from case to case, and incentives appear more effective when tied to clear conditions, such as a minimum number of jobs. When you respond, consider long-term consequences, risk, and who benefits most, and contrast a city with a large labor market with a small town that is economically fragile.",
+  "vocab": [
+   "concessions",
+   "proponents",
+   "stimulate",
+   "overstated",
+   "forgoes",
+   "subsidized",
+   "opportunity cost"
+  ]
  }
 ]

@@ -19,9 +19,9 @@ else:
     assert s.count(anchor) == 1, "anchor not found"
     s = s.replace(anchor, block + anchor)
 req_old = 'if(ok!==null) out.push({label:(st.title||STAGE[st.kind])+": "+REQ_LABEL[b.t], ok, id:"blk-"+key, si});'
-req_new = req_old + '\n    if(b.t==="write" && b.reading) out.push({label:(st.title||STAGE[st.kind])+": read the background", ok:!!(S.reading||{})[key], id:"blk-"+key, si});'
-if req_new not in s:
-    assert s.count(req_old) == 1, "dayReqs line not found"
-    s = s.replace(req_old, req_new)
+req_new = req_old + '\n    if(b.t==="write" && b.reading) out.push({label:(st.title||STAGE[st.kind])+": read the background", ok:!!(S.reading||{})[b.reading.id?"rd:"+b.reading.id:key], id:"blk-"+key, si});'
+s = re.sub(r"\n    if\(b\.t===\"write\" && b\.reading\) out\.push\(.*?\);(?=\n)", "", s)
+assert s.count(req_old) == 1, "dayReqs line not found"
+s = s.replace(req_old, req_new)
 open(idx, "w", encoding="utf-8").write(s)
 print("reading gate spliced:", len(data), "readings")
