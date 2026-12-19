@@ -19,7 +19,7 @@ FAKE = r"""
       if(m==='then') return (res)=>{ if(st.ops[0]==='upsert'){ window.__saved={state:st.payload.state}; rec('upsert',st.payload); return res({data:null,error:null}); } res({data:DB[t]||[],error:null}); };
       return (...a)=>{ st.ops.push(m); if(m==='upsert') st.payload=a[0]; return b; };
     }}); return b; }
-  window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:window.__sess}}),signInWithOAuth:async()=>({}),signOut:async()=>({}),onAuthStateChange:()=>({data:{subscription:{}}})},from:builder,storage:{from:()=>({createSignedUrl:async p=>({data:{signedUrl:'https://signed/'+p},error:null})})}})};
+  window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:window.__sess}}),signInWithOAuth:async()=>({}),signOut:async()=>({}),onAuthStateChange:()=>({data:{subscription:{}}})},from:builder,rpc:async(n,a)=>{rec('rpc',[n,a]);return {data:null,error:null};},storage:{from:()=>({remove:async p=>{rec('storage.remove',p);return {data:[],error:null};},createSignedUrl:async p=>({data:{signedUrl:'https://signed/'+p},error:null})})}})};
 })();
 """
 

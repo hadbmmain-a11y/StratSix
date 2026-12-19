@@ -11927,6 +11927,33 @@ async function loadStudents(){
   }catch(e){ STU.err = sbErr(e); }
   STU.loading = false; render();
 }
+/* Teacher: remove a student (account + all their data). Needs supabase/migrations/20261218_c1_remove_student.sql */
+async function removeStudent(r){
+  const u = r.p;
+  if(u.role==="teacher") throw new Error("A teacher account cannot be removed here.");
+  const paths = r.subs.map(x=>x.audio_path).filter(Boolean);
+  for(let i=0;i<paths.length;i+=100){ try{ await SB.storage.from("recordings").remove(paths.slice(i,i+100)); }catch(e){} }
+  const res = await SB.rpc("remove_student", {p_user:u.id});
+  if(res.error) throw res.error;
+  STU.sel = null; if(STU.rows) STU.rows = STU.rows.filter(x=>x.p.id!==u.id);
+}
+function removePanel(r){
+  const u = r.p; const box = h("div",{class:"panel stack",style:"border-color:#b3261e"});
+  const open = ()=>{
+    const inp = h("input",{type:"text",placeholder:u.email,autocomplete:"off","aria-label":"Type the student's email to confirm",style:"max-width:360px"});
+    const go = h("button",{class:"btn",type:"button",disabled:true,style:"background:#b3261e;color:#fff;border-color:#b3261e"},"Remove permanently");
+    const msg = h("div",{class:"small"});
+    inp.addEventListener("input",()=>{ go.disabled = inp.value.trim().toLowerCase()!==String(u.email||"").toLowerCase(); });
+    go.addEventListener("click", async()=>{ go.disabled = true; inp.disabled = true; msg.textContent = "Removing…";
+      try{ await removeStudent(r); toast((u.full_name||u.email)+" was removed."); render(); window.scrollTo(0,0); }
+      catch(e){ go.disabled = false; inp.disabled = false; msg.textContent = /remove_student|function/i.test(String(e&&e.message)) && /find|exist|schema cache/i.test(String(e&&e.message))? "The remove function is not installed on the server yet (run supabase/migrations/20261218_c1_remove_student.sql)." : sbErr(e); } });
+    box.replaceChildren(h("h2",null,"Remove this student"),
+      h("p",{class:"small"},"This permanently deletes the account of "+(u.full_name||u.email)+" and everything linked to it: progress, "+r.subs.length+" submitted piece"+(r.subs.length===1?"":"s")+" of work with scores and recordings, evaluations and unlock grants. It cannot be undone. The student can sign in again later, but would start from zero."),
+      h("label",{class:"small"},"Type the student's email to confirm: ", u.email), inp, h("div",{class:"row",style:"gap:8px"}, go, h("button",{class:"btn sm",type:"button",onclick:()=>{ box.replaceChildren(...closed()); }},"Cancel")), msg);
+  };
+  const closed = ()=>[h("div",{class:"row",style:"justify-content:space-between;gap:8px;flex-wrap:wrap"}, h("div",null, h("b",null,"Remove student"), h("div",{class:"small muted"},"Deletes the account and all of this student's data.")), h("button",{class:"btn sm",type:"button",onclick:open,"data-remove-student":"1"},"Remove this student…"))];
+  box.append(...closed()); return box;
+}
 function fmtWhen(t){ if(!t) return "–"; try{ return new Date(t).toLocaleString([], {dateStyle:"medium", timeStyle:"short"}); }catch(e){ return String(t); } }
 function stuBar(pctv){ return h("div",{style:"height:8px;background:var(--line);border-radius:6px;overflow:hidden"}, h("div",{style:"height:8px;width:"+Math.max(0,Math.min(100,pctv))+"%;background:var(--gold,#F2C14E)"})); }
 function stuSubCard(x){
@@ -12078,7 +12105,8 @@ function viewStudents(){
       h("div",{class:"stack"}, h("div",{class:"eyebrow"}, u.role==="teacher"? "Teacher account" : "Student"), h("h1",null,u.full_name||u.email), h("div",{class:"small muted"}, u.email+" · joined "+fmtWhen(u.created_at)+" · last activity "+fmtWhen(r.last))),
       ...(u.role==="teacher"? [] : sheetBlock(r)),
       h("div",{class:"panel stack"}, h("h2",null,"Progress"), ...rows, mocks? h("div",{class:"small muted"},"Mock-test results saved: "+mocks) : null, r.prog? h("div",{class:"small muted"},"Progress last synced "+fmtWhen(r.prog.updated_at)) : null),
-      h("div",{class:"stack"}, h("h2",null,"Submitted work ("+r.subs.length+")"), r.unscored? h("p",{class:"small muted"}, r.unscored+" without your score. Add scores in Teacher guide → Review queue.") : null, r.subs.length? h("div",{class:"stack"}, ...r.subs.map(stuSubCard)) : h("p",{class:"muted"},"Nothing submitted yet.")));
+      h("div",{class:"stack"}, h("h2",null,"Submitted work ("+r.subs.length+")"), r.unscored? h("p",{class:"small muted"}, r.unscored+" without your score. Add scores in Teacher guide → Review queue.") : null, r.subs.length? h("div",{class:"stack"}, ...r.subs.map(stuSubCard)) : h("p",{class:"muted"},"Nothing submitted yet.")),
+      u.role==="teacher"? null : removePanel(r));
   }
   const list = STU.rows.map(r=>{ const u = r.p; let done = 0, total = 0; const secs = (r.prog && r.prog.summary && r.prog.summary.sections) || {}; SECS.forEach(sec=>{ if(secs[sec]){ done += secs[sec].done||0; total += secs[sec].total||0; } });
     return h("button",{class:"tq-item",type:"button",onclick:()=>{ STU.sel = r; render(); window.scrollTo(0,0); }},
