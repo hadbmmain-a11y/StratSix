@@ -728,6 +728,58 @@ audio{width:100%;max-width:420px}
 .gt-step>b{width:26px!important;height:26px!important}
 .gt-steps{max-width:660px!important;gap:4px!important}
 /*GT_CSS_END*/
+/*TUT_ANIM_CSS_START*/
+.tu-screen{aspect-ratio:auto!important;min-height:430px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.tu-bar{gap:10px;flex-wrap:wrap}
+.tu-bar-r{display:flex;align-items:center;gap:8px;margin-left:auto}
+.tu-vbadge{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font:500 .72rem var(--f-mono);color:#EAF6F2;white-space:nowrap}
+.tu-vbadge i{width:7px;height:7px;border-radius:50%;background:#F2C14E;display:inline-block}
+.tu-vbadge.live i{animation:tuDot 1.2s ease-in-out infinite}
+@keyframes tuDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.55}}
+.tu-stage{padding:clamp(14px,2.4vw,26px)!important;min-height:270px;overflow:visible!important}
+.tu-stage-in{animation:tuStageIn .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes tuStageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tu-dock{background:linear-gradient(135deg,#0E4846 0%,#0B3B3A 58%,#072827 100%);border-top:2px solid rgba(242,193,78,.55);color:#F8FAFC;padding:11px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.tu-cast{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.tu-av{display:flex;flex-direction:column;align-items:center;gap:3px;transition:opacity .25s,transform .25s;opacity:.48;transform:scale(.93)}
+.tu-av.on{opacity:1;transform:scale(1.03)}
+.tu-av-ring{position:relative;width:62px;height:62px;border-radius:50%;padding:2px;border:2px solid rgba(255,255,255,.22);background:linear-gradient(145deg,#155A58,#0A3130);transition:border-color .25s}
+.tu-av.on .tu-av-ring{border-color:#F2C14E}
+.tu-av-pulse{display:none;position:absolute;inset:-4px;border-radius:50%;border:2px solid #F2C14E;pointer-events:none;animation:tuAvPulse 1.45s cubic-bezier(.2,.7,.3,1) infinite}
+.tu-av.on.spk .tu-av-pulse{display:block}
+.tu-av-ring svg{width:100%;height:100%;border-radius:50%;display:block;animation:tuFloat 3.6s ease-in-out infinite}
+.tu-av-eye{transform-box:fill-box;transform-origin:center;animation:tuBlink 4.6s ease-in-out infinite}
+.tu-av-name{font:600 .68rem var(--f-mono);color:#CFE8E7;letter-spacing:.02em;white-space:nowrap}
+.tu-av.on .tu-av-name{color:#F2C14E}
+.tu-speech{min-width:0;display:flex;flex-direction:column;gap:6px}
+.tu-smeta{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.tu-srole{font:600 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:#F2C14E;display:inline-flex;align-items:center;gap:6px}
+.tu-srole small{color:#A7D7D5;font-weight:400;text-transform:none;letter-spacing:0}
+.tu-wcan{width:150px;max-width:44vw;height:24px;border-radius:6px;background:rgba(0,0,0,.22);display:block}
+.tu-dock .tu-cap{position:static!important;transform:none!important;left:auto!important;bottom:auto!important;width:100%!important;margin:0!important;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.12);color:#F8FAFC;text-align:left;padding:8px 11px;border-radius:9px;font-size:clamp(.82rem,1.4vw,.96rem);line-height:1.5;min-height:2.9em}
+.tu-w{display:inline;border-radius:4px;padding:1px 2px;cursor:pointer;transition:background-color .1s,color .1s}
+.tu-w:hover{background:rgba(255,255,255,.16)}
+.tu-w.past{color:#D5EFEA}
+.tu-w.on{background:#F2C14E;color:#0B3B3A;font-weight:700}
+.tu-prog{cursor:pointer;height:9px!important;position:relative}
+.tu-prog:hover{filter:brightness(1.06)}
+.tu-time{font:500 .76rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.tu-speeds{display:inline-flex;gap:3px;align-items:center}
+.tu-spd{border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 7px;font:600 .72rem var(--f-mono);cursor:pointer}
+.tu-spd.on{background:var(--navy);border-color:var(--navy);color:#F2C14E}
+@keyframes tuFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes tuBlink{0%,92%,100%{transform:scaleY(1)}95%,97%{transform:scaleY(.08)}}
+@keyframes tuAvPulse{0%{transform:scale(.95);opacity:.8}75%,100%{transform:scale(1.1);opacity:0}}
+@media (max-width:700px){
+  .tu-dock{grid-template-columns:1fr;gap:8px;padding:10px}
+  .tu-cast{justify-content:flex-start}
+  .tu-av-ring{width:50px;height:50px}
+  .tu-wcan{width:110px}
+}
+@media (prefers-reduced-motion:reduce){
+  .tu-stage-in,.tu-av-ring svg,.tu-av-eye,.tu-av-pulse,.tu-vbadge.live i{animation:none!important}
+}
+/*TUT_ANIM_CSS_END*/
 </style>
 <script type="application/json" id="bs-access">{"reading":{"mode":"dates","s":"2026-10-05","e":"2026-10-27","r":9},"listening":{"mode":"closed","s":"","e":"","r":2},"writing":{"mode":"closed","s":"","e":"","r":0},"writing2":{"mode":"closed","s":"","e":"","r":0},"speaking":{"mode":"closed","s":"","e":"","r":0}}</script>
 <div id="app"></div>
@@ -10918,7 +10970,7 @@ const TTS = {
     return {voice:best,pitch:1};
   },
   quality(){ const b = this.ranked()[0]; return b? this.score(b) : -1; },
-  stop(){ if(this.ok){ try{ speechSynthesis.cancel(); }catch(e){} } if(this.cur){ const c=this.cur; this.cur=null; c.onEnd && c.onEnd(true); } },
+  stop(){ if(window.__TU_STOP){ try{ window.__TU_STOP(); }catch(e){} } if(this.ok){ try{ speechSynthesis.cancel(); }catch(e){} } if(this.cur){ const c=this.cur; this.cur=null; c.onEnd && c.onEnd(true); } },
   speak(lines, onEnd, rate){
     this.stop();
     if(!this.ok){ onEnd && onEnd(false); return; }
@@ -11743,47 +11795,474 @@ R.etsteacher = (b, ctx) => {
   return h("div",{class:"prose",html:"<p><b>Teacher score.</b> After you send your recordings, your teacher scores them. The score and comments appear in <b>Your feedback</b> on the Dashboard. You can continue to the next day while you wait.</p>"});
 };
 
-/* ---------- narrated tutorial player ---------- */
+/* ---------- animated neural-voice tutorial player ---------- */
+const __TU_LOADERS = {};
+let __tuSeq = 0;
+function loadTuManifest(id){
+  if(window.__TU_AUDIO && window.__TU_AUDIO[id]) return Promise.resolve(window.__TU_AUDIO[id]);
+  if(__TU_LOADERS[id]) return __TU_LOADERS[id];
+  __TU_LOADERS[id] = new Promise(resolve=>{
+    const sc = document.createElement("script");
+    sc.src = "audio/tutorials/"+encodeURIComponent(id)+".js";
+    sc.async = true;
+    sc.onload = ()=> resolve((window.__TU_AUDIO && window.__TU_AUDIO[id]) || null);
+    sc.onerror = ()=> resolve(null);
+    document.head.appendChild(sc);
+  });
+  return __TU_LOADERS[id];
+}
+function tuAvatarSvg(role, uid){
+  if(role==="M"){
+    return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="c-${uid}-M"><circle cx="60" cy="60" r="56"/></clipPath></defs><g clip-path="url(#c-${uid}-M)"><rect width="120" height="120" fill="#18434E"/><path d="M16 122 C20 92,42 85,60 85 C78 85,100 92,104 122 Z" fill="#2B3D4F"/><path d="M47 86 L60 112 L73 86 Z" fill="#E2E8F0"/><path d="M58 92 L62 92 L63 116 L60 120 L57 116 Z" fill="#B45309"/><rect x="52" y="74" width="16" height="16" rx="6" fill="#D9A382"/><g data-head="M" style="transform-origin:60px 60px;transition:transform .12s ease"><ellipse cx="60" cy="55" rx="23" ry="26" fill="#E8B89A"/><path d="M36 52 C35 28,85 26,84 52 C81 40,72 34,60 35 C48 34,39 40,36 52 Z" fill="#374151"/><path d="M45 47 Q50 45 55 47 M65 47 Q70 45 75 47" stroke="#374151" stroke-width="2.4" stroke-linecap="round" fill="none"/><g class="tu-av-eye" style="animation-delay:1.2s"><ellipse cx="50" cy="54" rx="2.9" ry="3.1" fill="#111827"/><circle cx="51" cy="53" r=".9" fill="#FFF"/><ellipse cx="70" cy="54" rx="2.9" ry="3.1" fill="#111827"/><circle cx="71" cy="53" r=".9" fill="#FFF"/></g><path d="M60 55 L58.5 62 L62 62" stroke="#BC8463" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M40 62 C41 77,50 82,60 82 C70 82,79 77,80 62 C76 71,69 75,60 75 C51 75,44 71,40 62 Z" fill="#4B5563" opacity=".28"/><ellipse data-mouth="M" cx="60" cy="69.5" rx="6" ry="1.7" fill="#7C2D32"/><path d="M56 68.6 Q60 69.8 64 68.6" stroke="#FFF" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".8"/></g></g></svg>`;
+  }
+  if(role==="W"){
+    return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="c-${uid}-W"><circle cx="60" cy="60" r="56"/></clipPath></defs><g clip-path="url(#c-${uid}-W)"><rect width="120" height="120" fill="#2A3E4C"/><path d="M24 58 C22 24,98 24,96 58 L94 94 L26 94 Z" fill="#4A2C2A"/><path d="M18 122 C22 93,42 86,60 86 C78 86,98 93,102 122 Z" fill="#9A3412"/><path d="M48 86 Q60 99 72 86 Z" fill="#FED7AA"/><rect x="52" y="74" width="16" height="16" rx="6" fill="#E3AA8A"/><g data-head="W" style="transform-origin:60px 60px;transition:transform .12s ease"><ellipse cx="60" cy="56" rx="22.5" ry="25.5" fill="#F0BE9E"/><path d="M36 52 C38 28,82 28,84 52 C76 41,66 37,51 40 C43 42,39 46,36 52 Z" fill="#4A2C2A"/><path d="M45 48 Q50 45.5 55 48 M65 48 Q70 45.5 75 48" stroke="#4A2C2A" stroke-width="2.1" stroke-linecap="round" fill="none"/><g class="tu-av-eye" style="animation-delay:.6s"><ellipse cx="50" cy="54" rx="3" ry="3.2" fill="#111827"/><circle cx="51" cy="53" r="1" fill="#FFF"/><ellipse cx="70" cy="54" rx="3" ry="3.2" fill="#111827"/><circle cx="71" cy="53" r="1" fill="#FFF"/></g><path d="M60 56 L58.5 62 L61.5 62" stroke="#C78A68" stroke-width="1.5" stroke-linecap="round" fill="none"/><ellipse cx="44" cy="63" rx="3.8" ry="2.1" fill="#E98A7A" opacity=".35"/><ellipse cx="76" cy="63" rx="3.8" ry="2.1" fill="#E98A7A" opacity=".35"/><ellipse data-mouth="W" cx="60" cy="69.5" rx="6" ry="1.8" fill="#8C363B"/><path d="M55.8 68.5 Q60 70 64.2 68.5" stroke="#FFF" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".82"/></g></g></svg>`;
+  }
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="c-${uid}-N"><circle cx="60" cy="60" r="56"/></clipPath></defs><g clip-path="url(#c-${uid}-N)"><rect width="120" height="120" fill="#134C4A"/><path d="M26 55 C24 25,96 25,94 55 L97 96 L23 96 Z" fill="#1F2937"/><path d="M18 122 C22 93,42 86,60 86 C78 86,98 93,102 122 Z" fill="#0F2D2C"/><path d="M46 88 L60 112 L74 88 Z" fill="#F8FAFC"/><path d="M42 89 L56 116 L44 120 Z" fill="#F2C14E" opacity=".9"/><rect x="52" y="75" width="16" height="16" rx="6" fill="#E6B08E"/><g data-head="N" style="transform-origin:60px 60px;transition:transform .12s ease"><ellipse cx="60" cy="56" rx="23" ry="26" fill="#F1C2A3"/><path d="M35 50 C36 27,84 26,85 50 C78 39,64 36,48 41 C42 43,38 46,35 50 Z" fill="#1F2937"/><path d="M45 48 Q50 45 55 48 M65 48 Q70 45 75 48" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" fill="none"/><g class="tu-av-eye"><ellipse cx="50" cy="54" rx="3" ry="3.3" fill="#111827"/><circle cx="51" cy="53" r="1" fill="#FFF"/><ellipse cx="70" cy="54" rx="3" ry="3.3" fill="#111827"/><circle cx="71" cy="53" r="1" fill="#FFF"/></g><rect x="42" y="49" width="15" height="10" rx="3.5" stroke="#F2C14E" stroke-width="1.6" fill="rgba(255,255,255,.08)"/><rect x="63" y="49" width="15" height="10" rx="3.5" stroke="#F2C14E" stroke-width="1.6" fill="rgba(255,255,255,.08)"/><line x1="57" y1="54" x2="63" y2="54" stroke="#F2C14E" stroke-width="1.6"/><path d="M60 56 L58.5 62 L61.5 62" stroke="#C98F6B" stroke-width="1.5" stroke-linecap="round" fill="none"/><ellipse cx="44" cy="63" rx="4" ry="2.2" fill="#E98A7A" opacity=".35"/><ellipse cx="76" cy="63" rx="4" ry="2.2" fill="#E98A7A" opacity=".35"/><ellipse data-mouth="N" cx="60" cy="69.5" rx="6.2" ry="1.8" fill="#8C363B"/><path d="M55.5 68.5 Q60 70 64.5 68.5" stroke="#FFF" stroke-width="1.3" stroke-linecap="round" fill="none" opacity=".85"/></g></g></svg>`;
+}
 function tutorialPlayer(tu, key){
   if(!tu) return h("div",{class:"muted"},"Tutorial not found.");
+  const uid = "tu" + (++__tuSeq);
+  const flat = [];
+  const chStart = [];
+  let hasW = false, hasM = false;
+  tu.ch.forEach((c, ci)=>{
+    chStart.push(flat.length);
+    c.segs.forEach((seg, si)=>{
+      (seg.play||[]).forEach(l=>{ if(/^W:/i.test(l)) hasW = true; if(/^M:/i.test(l)) hasM = true; });
+      flat.push({ci, si, seg});
+    });
+  });
+  const total = flat.length;
+  const roles = ["N"].concat(hasW?["W"]:[]).concat(hasM?["M"]:[]);
+  const RMETA = { N:{name:"Coach Maya", sub:"Tutorial Guide"}, W:{name:"Speaker", sub:"Audio Example"}, M:{name:"Prof. David", sub:"Audio Example"} };
+
   let ci = 0, si = 0, playing = false, job = 0;
-  const total = tu.ch.reduce((a,c)=>a+c.segs.length,0);
+  let manifest = null, audio = null, audioFailed = false;
+  let audioCtx = null, analyser = null, freqData = null;
+  let rafId = null, curRole = "N", curFlat = -1, curLineKey = "", wordSpans = [];
+  let rate = [0.85, 1, 1.15, 1.25].includes(S.settings.rate) ? S.settings.rate : 1;
+
   const chips = h("div",{class:"tu-chaps"});
+  const vBadgeText = h("span",null,"Neural Voice");
+  const vBadge = h("span",{class:"tu-vbadge"}, h("i"), vBadgeText);
+  const barClock = h("span",{class:"tu-clock"}, tu.clock||"");
   const stage = h("div",{class:"tu-stage"});
   const cap = h("div",{class:"tu-cap",role:"status","aria-live":"polite"});
-  const screen = h("div",{class:"tu-screen"}, h("div",{class:"tu-bar"}, h("span",null,tu.bar), h("span",{class:"tu-clock"}, tu.clock||"")), stage, cap);
+
+  const avEls = {};
+  const cast = h("div",{class:"tu-cast"});
+  roles.forEach(r=>{
+    const ring = h("div",{class:"tu-av-ring",html:tuAvatarSvg(r, uid)}, h("div",{class:"tu-av-pulse"}));
+    const el = h("div",{class:"tu-av"+(r==="N"?" on":"")}, ring, h("span",{class:"tu-av-name"}, RMETA[r].name));
+    avEls[r] = { el, head: ring.querySelector(`[data-head="${r}"]`), mouth: ring.querySelector(`[data-mouth="${r}"]`) };
+    cast.append(el);
+  });
+  const roleLabel = h("span",{class:"tu-srole"}, RMETA.N.name, h("small",null,"· "+RMETA.N.sub));
+  const wcan = h("canvas",{class:"tu-wcan","aria-hidden":"true"});
+  const dock = h("div",{class:"tu-dock"}, cast, h("div",{class:"tu-speech"}, h("div",{class:"tu-smeta"}, roleLabel, wcan), cap));
+
+  const screen = h("div",{class:"tu-screen"}, h("div",{class:"tu-bar"}, h("span",null,tu.bar), h("div",{class:"tu-bar-r"}, vBadge, tu.clock?barClock:null)), stage, dock);
   const prog = h("i");
+  const progWrap = h("div",{class:"tu-prog",title:"Click to seek tutorial"}, prog);
+  const timeEl = h("span",{class:"tu-time"}, "0:00");
   const playBtn = h("button",{class:"btn primary tu-play",type:"button"},"▶ Play");
   const prev = h("button",{class:"btn",type:"button","aria-label":"Previous chapter"},"◀");
   const next = h("button",{class:"btn",type:"button","aria-label":"Next chapter"},"▶▶");
+  const speedsWrap = h("div",{class:"tu-speeds","aria-label":"Playback speed"});
+  [0.85, 1, 1.15, 1.25].forEach(sp=>{
+    const b = h("button",{type:"button",class:"tu-spd"+(sp===rate?" on":"")}, sp+"×");
+    b.addEventListener("click",()=>{
+      rate = sp;
+      if(audio) audio.playbackRate = rate;
+      [...speedsWrap.children].forEach(x=>x.classList.toggle("on", x===b));
+    });
+    speedsWrap.append(b);
+  });
   const ccId = "cc-"+key; const cc = h("input",{type:"checkbox",id:ccId,checked:true});
   const doneNote = h("span",{class:"tu-done pill "+(S.tut[tu.id]?"ok":"plain")}, S.tut[tu.id]? "Watched" : "Not watched yet");
   cc.addEventListener("change",()=>{ cap.hidden = !cc.checked; });
   tu.ch.forEach((c,i)=>{ const b = h("button",{type:"button"}, c.name); b.addEventListener("click",()=>jump(i)); chips.append(b); });
-function render(){
+
+  function flatIndex(cIdx, sIdx){ return chStart[cIdx] + sIdx; }
+  function fmtSec(sec){ const s = Math.max(0, Math.floor(sec||0)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+
+  function setSpeaker(role, isSpk){
+    curRole = avEls[role] ? role : "N";
+    const meta = RMETA[curRole];
+    roleLabel.innerHTML = "";
+    roleLabel.append(meta.name, h("small",null," · "+meta.sub));
+    roles.forEach(r=>{
+      const a = avEls[r];
+      a.el.classList.toggle("on", r===curRole);
+      a.el.classList.toggle("spk", r===curRole && isSpk);
+      if(!isSpk || r!==curRole){
+        if(a.mouth){ a.mouth.setAttribute("ry","1.8"); a.mouth.setAttribute("rx","6.1"); }
+        if(a.head){ a.head.style.transform = "rotate(0deg)"; }
+      }
+    });
+  }
+
+  function drawWave(energy){
+    const dpr = window.devicePixelRatio || 1;
+    const rect = wcan.getBoundingClientRect();
+    const w = Math.max(80, Math.floor((rect.width||150)*dpr));
+    const ht = Math.max(16, Math.floor((rect.height||24)*dpr));
+    if(wcan.width !== w || wcan.height !== ht){ wcan.width = w; wcan.height = ht; }
+    const ctx = wcan.getContext("2d"); if(!ctx) return;
+    ctx.clearRect(0, 0, w, ht);
+    const bars = 20, gap = 2.5*dpr;
+    const bw = Math.max(2, (w - gap*(bars+1))/bars), mid = ht/2, now = performance.now()*0.0085;
+    for(let i=0;i<bars;i++){
+      let lv = 0.1;
+      if(playing){
+        if(analyser && freqData){
+          const bin = Math.min(freqData.length-1, Math.floor((i/bars)*(freqData.length*0.75)));
+          lv = Math.max(0.14, (freqData[bin]/255)*0.95);
+        } else {
+          const env = Math.sin(((i+0.5)/bars)*Math.PI);
+          lv = Math.max(0.14, energy * env * (0.65 + 0.35*Math.sin(now + i*0.75)));
+        }
+      }
+      const bh = Math.max(3*dpr, lv*ht*0.84);
+      ctx.fillStyle = playing ? (i%3===0 ? "#F2C14E" : "#5EEAD4") : "rgba(255,255,255,.26)";
+      ctx.fillRect(gap + i*(bw+gap), mid - bh/2, bw, bh);
+    }
+  }
+
+  function animateAvatar(energy){
+    const a = avEls[curRole];
+    if(a && playing){
+      const open = 1.8 + energy * 6.4;
+      const wide = 6.0 + energy * 2.2;
+      const tilt = Math.sin(performance.now()*0.006) * (energy * 2.4);
+      if(a.mouth){ a.mouth.setAttribute("ry", open.toFixed(2)); a.mouth.setAttribute("rx", wide.toFixed(2)); }
+      if(a.head){ a.head.style.transform = `rotate(${tilt.toFixed(2)}deg)`; }
+    }
+    drawWave(energy);
+  }
+
+  function renderStage(animate){
+    const fIdx = flatIndex(ci, si);
     const seg = tu.ch[ci].segs[si];
-    stage.innerHTML = seg.v; cap.textContent = seg.say;
-    let done = 0; for(let a=0;a<ci;a++) done += tu.ch[a].segs.length; done += si+1;
-    prog.style.width = Math.round(100*done/total)+"%";
+    if(fIdx !== curFlat){
+      curFlat = fIdx;
+      stage.innerHTML = seg.v;
+      if(animate){ stage.classList.remove("tu-stage-in"); void stage.offsetWidth; stage.classList.add("tu-stage-in"); }
+    }
+    if(!manifest || audioFailed){
+      prog.style.width = Math.round(100*(fIdx+1)/total)+"%";
+    }
     [...chips.children].forEach((b,i)=>{ b.classList.toggle("on", i===ci); b.classList.toggle("done", i<ci); });
     prev.disabled = ci===0; next.disabled = ci===tu.ch.length-1;
-    if(ci===tu.ch.length-1 && si===tu.ch[ci].segs.length-1 && !S.tut[tu.id]){ S.tut[tu.id] = new Date().toISOString(); doneNote.textContent = "Watched"; doneNote.className = "tu-done pill ok"; save(); }
+    if(ci===tu.ch.length-1 && si===tu.ch[ci].segs.length-1 && !S.tut[tu.id]){
+      S.tut[tu.id] = new Date().toISOString(); doneNote.textContent = "Watched"; doneNote.className = "tu-done pill ok"; save();
+    }
   }
-  function setPlaying(p){ playing = p; const end = ci===tu.ch.length-1 && si===tu.ch[ci].segs.length-1; playBtn.textContent = p? "❚❚ Pause" : end && S.tut[tu.id] ? "↺ Replay" : "▶ Play"; }
-  function stepSeg(){
-    if(!playing) return; render();
+
+  function renderLineCaption(fIdx, lIdx, lineObj){
+    const lk = fIdx+":"+lIdx;
+    if(lk === curLineKey) return;
+    curLineKey = lk;
+    cap.innerHTML = "";
+    wordSpans = [];
+    if(lineObj && lineObj.w && lineObj.w.length){
+      const raw = (lineObj.t || "").trim();
+      const tokens = raw ? raw.split(/\s+/) : [];
+      const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+      const wArr = lineObj.w;
+      if(tokens.length){
+        let wi = 0;
+        tokens.forEach((tok, ti)=>{
+          if(ti>0) cap.append(" ");
+          const sp = h("span",{class:"tu-w"}, tok);
+          const nt = norm(tok);
+          let matched = null;
+          if(nt && wi < wArr.length){
+            for(let look = wi; look < Math.min(wArr.length, wi + 4); look++){
+              const nw = norm(wArr[look][0]);
+              if(nw && (nt === nw || nt.startsWith(nw) || nw.startsWith(nt))){
+                matched = wArr[look];
+                wi = look + 1;
+                let acc = nw;
+                while(wi < wArr.length && acc.length < nt.length){
+                  const nx = norm(wArr[wi][0]);
+                  if(nx && nt.includes(nx)){
+                    matched = [tok, matched[1], (wArr[wi][1] + wArr[wi][2]) - matched[1]];
+                    acc += nx;
+                    wi++;
+                  } else break;
+                }
+                break;
+              }
+            }
+          }
+          if(!matched && wi < wArr.length) matched = wArr[wi];
+          if(matched){
+            const absT = lineObj.s + matched[1];
+            sp.addEventListener("click",()=> seekTo(absT, true));
+            wordSpans.push({el:sp, s:absT, e:absT + matched[2] + 0.08});
+          }
+          cap.append(sp);
+        });
+      } else {
+        wArr.forEach((wd, wi)=>{
+          if(wi>0) cap.append(" ");
+          const sp = h("span",{class:"tu-w"}, wd[0]);
+          const absT = lineObj.s + wd[1];
+          sp.addEventListener("click",()=> seekTo(absT, true));
+          cap.append(sp);
+          wordSpans.push({el:sp, s:absT, e:absT + wd[2] + 0.08});
+        });
+      }
+    } else {
+      cap.textContent = (lineObj && lineObj.t) || tu.ch[ci].segs[si].say;
+    }
+  }
+
+  function findPosAt(t){
+    if(!manifest || !manifest.segs.length) return {fIdx:flatIndex(ci,si), lIdx:0, line:null};
+    let bestF = 0, bestL = 0, bestLine = manifest.segs[0][0];
+    for(let f=0; f<manifest.segs.length; f++){
+      const lines = manifest.segs[f];
+      for(let l=0; l<lines.length; l++){
+        const ln = lines[l];
+        if(t >= ln.s - 0.05){ bestF = f; bestL = l; bestLine = ln; }
+        if(t >= ln.s - 0.05 && t <= ln.e + 0.06) return {fIdx:f, lIdx:l, line:ln};
+      }
+    }
+    return {fIdx:bestF, lIdx:bestL, line:bestLine};
+  }
+
+  function setupAnalyser(){
+    if(location.protocol !== "http:" && location.protocol !== "https:") return;
+    try{
+      if(!audioCtx){
+        const Ctx = window.AudioContext || window.webkitAudioContext; if(!Ctx) return;
+        audioCtx = new Ctx();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+      }
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      if(audio && !audio._srcNode){
+        audio._srcNode = audioCtx.createMediaElementSource(audio);
+        audio._srcNode.connect(analyser);
+        analyser.connect(audioCtx.destination);
+      }
+    }catch(e){ analyser = null; }
+  }
+
+  function computeEnergy(t, line){
+    if(!playing) return 0;
+    if(analyser && freqData){
+      analyser.getByteFrequencyData(freqData);
+      let sum = 0; for(let i=1;i<14;i++) sum += freqData[i];
+      const avg = sum/(13*255);
+      if(avg > 0.02) return Math.min(1, avg*1.7);
+    }
+    if(line && line.w && line.w.length){
+      const rel = t - line.s;
+      for(let i=0;i<line.w.length;i++){
+        const wd = line.w[i];
+        if(rel >= wd[1] && rel <= wd[1] + wd[2]){
+          const p = (rel - wd[1])/Math.max(0.05, wd[2]);
+          return 0.32 + 0.58*Math.abs(Math.sin(p*Math.PI*2.4));
+        }
+      }
+      return 0.07;
+    }
+    return 0.25 + 0.4*Math.abs(Math.sin(performance.now()*0.012));
+  }
+
+  function syncAudioFrame(){
+    if(!audio || !manifest) return;
+    const t = audio.currentTime || 0;
+    const dur = (audio.duration && isFinite(audio.duration)) ? audio.duration : (manifest.dur || 1);
+    prog.style.width = Math.min(100, (t/dur)*100).toFixed(2) + "%";
+    timeEl.textContent = fmtSec(t)+" / "+fmtSec(dur);
+    const pos = findPosAt(t);
+    const fObj = flat[pos.fIdx];
+    if(fObj && (fObj.ci !== ci || fObj.si !== si)){
+      ci = fObj.ci; si = fObj.si;
+      renderStage(true);
+    }
+    const ln = pos.line;
+    if(ln){
+      setSpeaker(ln.r, playing);
+      renderLineCaption(pos.fIdx, pos.lIdx, ln);
+      for(let i=0;i<wordSpans.length;i++){
+        const ws = wordSpans[i];
+        const on = t >= ws.s && t <= ws.e;
+        ws.el.classList.toggle("on", on);
+        ws.el.classList.toggle("past", !on && t > ws.e);
+      }
+    }
+    animateAvatar(computeEnergy(t, ln));
+    if(playing) rafId = requestAnimationFrame(syncAudioFrame);
+  }
+
+  function setPlaying(p){
+    playing = p;
+    vBadge.classList.toggle("live", p);
+    const end = ci===tu.ch.length-1 && si===tu.ch[ci].segs.length-1;
+    playBtn.textContent = p ? "❚❚ Pause" : end && S.tut[tu.id] ? "↺ Replay" : "▶ Play";
+    setSpeaker(curRole, p);
+    if(!p){
+      if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+      animateAvatar(0);
+    }
+  }
+
+  function stopSelf(fromGlobal){
+    job++;
+    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+    if(audio){ try{ audio.pause(); }catch(e){} }
+    if(!fromGlobal){
+      const prevStop = window.__TU_STOP;
+      window.__TU_STOP = null;
+      TTS.stop();
+      if(prevStop && prevStop !== myStop) try{ prevStop(); }catch(e){}
+    }
+    setPlaying(false);
+  }
+  const myStop = () => stopSelf(true);
+
+  function ensureAudioEl(){
+    if(audio) return audio;
+    audio = new Audio("audio/tutorials/"+encodeURIComponent(tu.id)+".mp3");
+    audio.preload = "auto";
+    audio.playbackRate = rate;
+    audio.addEventListener("error", ()=>{
+      audioFailed = true;
+      vBadgeText.textContent = "Device Voice";
+      if(playing){ stopSelf(false); setPlaying(true); stepFallback(); }
+    });
+    audio.addEventListener("ended", ()=>{
+      ci = tu.ch.length - 1; si = tu.ch[ci].segs.length - 1;
+      renderStage(false);
+      prog.style.width = "100%";
+      if(manifest) timeEl.textContent = fmtSec(manifest.dur)+" / "+fmtSec(manifest.dur);
+      setPlaying(false);
+    });
+    return audio;
+  }
+
+  function seekTo(sec, autoPlay){
+    if(!manifest || audioFailed) return;
+    const a = ensureAudioEl();
+    const dur = (a.duration && isFinite(a.duration)) ? a.duration : (manifest.dur || 1);
+    const clamped = Math.max(0, Math.min(dur - 0.05, sec));
+    a.currentTime = clamped;
+    const pos = findPosAt(clamped);
+    const fObj = flat[pos.fIdx];
+    if(fObj){ ci = fObj.ci; si = fObj.si; renderStage(true); }
+    if(pos.line){ setSpeaker(pos.line.r, autoPlay); renderLineCaption(pos.fIdx, pos.lIdx, pos.line); }
+    prog.style.width = Math.min(100, (clamped/dur)*100).toFixed(2) + "%";
+    timeEl.textContent = fmtSec(clamped)+" / "+fmtSec(dur);
+    if(autoPlay) startRealPlayback();
+  }
+
+  function startRealPlayback(){
+    if(window.__TU_STOP && window.__TU_STOP !== myStop){ try{ window.__TU_STOP(); }catch(e){} }
+    window.__TU_STOP = null;
+    TTS.stop();
+    window.__TU_STOP = myStop;
+    const a = ensureAudioEl();
+    a.playbackRate = rate;
+    setupAnalyser();
+    setPlaying(true);
+    a.play().then(()=>{
+      if(playing){
+        if(rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(syncAudioFrame);
+      }
+    }).catch(()=>{
+      audioFailed = true;
+      vBadgeText.textContent = "Device Voice";
+      stepFallback();
+    });
+  }
+
+  function stepFallback(){
+    if(!playing) return;
+    renderStage(true);
     const my = ++job; const seg = tu.ch[ci].segs[si];
+    curLineKey = ""; cap.textContent = seg.say;
+    setSpeaker("N", true);
+    const tickFb = ()=>{ if(my!==job || !playing) return; animateAvatar(computeEnergy(0,null)); rafId = requestAnimationFrame(tickFb); };
+    rafId = requestAnimationFrame(tickFb);
     const lines = (seg.play||[]).concat(["N: "+seg.say]);
-    const after = () => { if(my!==job || !playing) return; if(si < tu.ch[ci].segs.length-1) si++; else if(ci < tu.ch.length-1){ ci++; si = 0; } else { setPlaying(false); return; } stepSeg(); };
+    const after = () => { if(my!==job || !playing) return; if(si < tu.ch[ci].segs.length-1) si++; else if(ci < tu.ch.length-1){ ci++; si = 0; } else { setPlaying(false); return; } stepFallback(); };
     if(!TTS.ok){ setTimeout(after, Math.max(2200, (words(lines.join(" "))/2.4)*1000)); return; }
-    TTS.speak(lines, (cancelled)=>{ if(cancelled) return; setTimeout(after, 380); });
+    TTS.speak(lines, (cancelled)=>{ if(cancelled) return; setTimeout(after, 380); }, rate);
   }
-  function stopAll(){ job++; TTS.stop(); }
-  function jump(i){ stopAll(); ci = Math.max(0, Math.min(tu.ch.length-1, i)); si = 0; if(playing) stepSeg(); else { render(); setPlaying(false); } }
-  playBtn.addEventListener("click",()=>{ if(playing){ setPlaying(false); stopAll(); return; } if(playBtn.textContent.includes("Replay")){ ci = 0; si = 0; } setPlaying(true); stepSeg(); });
-  prev.addEventListener("click",()=>jump(ci-1)); next.addEventListener("click",()=>jump(ci+1));
-  render(); cap.textContent = "Press Play to start the narrated tutorial ("+tu.mins+" min).";
-  return h("div",{class:"tu"}, chips, screen, h("div",{class:"tu-controls"}, prev, playBtn, next, h("div",{class:"tu-prog","aria-hidden":"true"}, prog), h("label",{class:"small",for:ccId,style:"display:flex;gap:6px;align-items:center"}, cc, "Captions"), doneNote), h("div",{class:"small muted"},"Narration uses the best English voice on your device. Change voices and speed in Dashboard → Audio settings."));
+
+  function jump(i){
+    const wasPlaying = playing;
+    const targetCi = Math.max(0, Math.min(tu.ch.length-1, i));
+    if(manifest && !audioFailed){
+      const fIdx = chStart[targetCi];
+      const segLines = manifest.segs[fIdx];
+      const startSec = (segLines && segLines[0]) ? segLines[0].s : 0;
+      if(!wasPlaying) stopSelf(false);
+      seekTo(startSec, wasPlaying);
+    } else {
+      stopSelf(false);
+      ci = targetCi; si = 0;
+      if(wasPlaying){ setPlaying(true); stepFallback(); }
+      else { renderStage(true); cap.textContent = tu.ch[ci].segs[si].say; setPlaying(false); }
+    }
+  }
+
+  playBtn.addEventListener("click", async ()=>{
+    if(playing){ stopSelf(false); return; }
+    const replay = playBtn.textContent.includes("Replay");
+    if(!manifest && !audioFailed){
+      vBadgeText.textContent = "Loading voice…";
+      manifest = await loadTuManifest(tu.id);
+      if(!manifest){ audioFailed = true; vBadgeText.textContent = "Device Voice"; }
+      else { vBadgeText.textContent = "Neural Voice"; }
+    }
+    if(manifest && !audioFailed){
+      const a = ensureAudioEl();
+      if(replay || a.ended || (a.currentTime >= (manifest.dur||1) - 0.2)){
+        ci = 0; si = 0; a.currentTime = 0;
+      } else if(a.currentTime === 0 && (ci > 0 || si > 0)){
+        const segLines = manifest.segs[flatIndex(ci, si)];
+        if(segLines && segLines[0]) a.currentTime = segLines[0].s;
+      }
+      startRealPlayback();
+    } else {
+      if(replay){ ci = 0; si = 0; }
+      setPlaying(true); stepFallback();
+    }
+  });
+  prev.addEventListener("click",()=>jump(ci-1));
+  next.addEventListener("click",()=>jump(ci+1));
+  progWrap.addEventListener("click",(e)=>{
+    if(!manifest || audioFailed) return;
+    const rect = progWrap.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left)/Math.max(1, rect.width)));
+    const dur = (audio && audio.duration && isFinite(audio.duration)) ? audio.duration : (manifest.dur||1);
+    seekTo(ratio * dur, true);
+  });
+
+  renderStage(false);
+  cap.textContent = "Press Play to start the animated tutorial ("+tu.mins+" min).";
+  drawWave(0);
+  loadTuManifest(tu.id).then(m=>{
+    if(m){
+      manifest = m;
+      vBadgeText.textContent = "Neural Voice";
+      timeEl.textContent = "0:00 / "+fmtSec(m.dur);
+    }
+  });
+
+  return h("div",{class:"tu"}, chips, screen,
+    h("div",{class:"tu-controls"}, prev, playBtn, next, progWrap, timeEl, speedsWrap,
+      h("label",{class:"small",for:ccId,style:"display:flex;gap:6px;align-items:center"}, cc, "Captions"), doneNote),
+    h("div",{class:"small muted"},"Animated tutorial with real neural voices. Click any word in the captions or the progress bar to jump and replay."));
 }
 R.tutorial = (b, ctx) => tutorialPlayer(BS.tutorials[b.id], ctx.key);
 
