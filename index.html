@@ -780,6 +780,48 @@ audio{width:100%;max-width:420px}
   .tu-stage-in,.tu-av-ring svg,.tu-av-eye,.tu-av-pulse,.tu-vbadge.live i{animation:none!important}
 }
 /*TUT_ANIM_CSS_END*/
+/*PL_ANIM_CSS_START*/
+.player.pl-anim{background:linear-gradient(135deg,#0E4846 0%,#0B3B3A 58%,#072827 100%);border:1px solid rgba(242,193,78,.38);color:#F8FAFC;border-radius:12px;padding:10px 12px;gap:11px;align-items:center}
+.player.pl-anim .play{width:42px;height:42px;background:#F2C14E;color:#0B3B3A;box-shadow:0 2px 8px rgba(0,0,0,.22);transition:transform .12s,filter .12s}
+.player.pl-anim .play:hover:not(:disabled){filter:brightness(1.06)}
+.player.pl-anim .play:active:not(:disabled){transform:scale(.95)}
+.player.pl-anim .play:disabled{background:rgba(255,255,255,.18);color:rgba(255,255,255,.55)}
+.pl-cast{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.pl-av{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;transition:opacity .22s,transform .22s;opacity:.52;transform:scale(.92)}
+.pl-av.on{opacity:1;transform:scale(1.02)}
+.pl-av-ring{position:relative;width:50px;height:50px;border-radius:50%;padding:2px;border:2px solid rgba(255,255,255,.24);background:linear-gradient(145deg,#155A58,#0A3130);transition:border-color .22s}
+.pl-av.on .pl-av-ring{border-color:#F2C14E}
+.pl-av-ring svg{width:100%;height:100%;border-radius:50%;display:block;animation:tuFloat 3.6s ease-in-out infinite}
+.pl-av-pulse{display:none;position:absolute;inset:-4px;border-radius:50%;border:2px solid #F2C14E;pointer-events:none;animation:tuAvPulse 1.45s cubic-bezier(.2,.7,.3,1) infinite}
+.pl-av.on.spk .pl-av-pulse{display:block}
+.pl-av-lbl{font:600 .62rem var(--f-mono);color:#CFE8E7;letter-spacing:.02em;white-space:nowrap}
+.pl-av.on .pl-av-lbl{color:#F2C14E}
+.pl-mid{flex:1;min-width:155px;display:flex;flex-direction:column;gap:4px}
+.pl-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pl-title{font-weight:700;font-size:.92rem;color:#FFFFFF;line-height:1.25}
+.pl-sub{font-size:.78rem;color:#B7D6D5;line-height:1.35}
+.pl-meta{display:flex;align-items:center;gap:8px;margin-top:2px}
+.pl-wcan{width:110px;height:20px;border-radius:5px;background:rgba(0,0,0,.22);display:block;flex-shrink:0}
+.pl-bar{flex:1;min-width:60px;height:6px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.pl-bar i{display:block;height:100%;width:0;background:#F2C14E;transition:width .08s linear}
+.pl-time{font:500 .72rem var(--f-mono);color:#CFE8E7;white-space:nowrap}
+.pl-cnt{font:500 .7rem var(--f-mono);color:#F2C14E;white-space:nowrap}
+.pl-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);font:500 .66rem var(--f-mono);color:#EAF6F2;white-space:nowrap}
+.pl-badge i{width:6px;height:6px;border-radius:50%;background:#F2C14E;display:inline-block}
+.player.pl-anim.on .pl-badge i{animation:tuDot 1.2s ease-in-out infinite}
+.vocab-card .player.pl-anim{padding:8px 10px;gap:8px}
+.vocab-card .pl-av-ring{width:40px;height:40px}
+.vocab-card .pl-av-lbl{display:none}
+.vocab-card .pl-wcan{width:76px;height:18px}
+.vocab-card .pl-mid{min-width:110px}
+@media (max-width:640px){
+  .pl-av-ring{width:44px;height:44px}
+  .pl-wcan{width:84px}
+}
+@media (prefers-reduced-motion:reduce){
+  .pl-av-ring svg,.pl-av-pulse,.player.pl-anim.on .pl-badge i{animation:none!important}
+}
+/*PL_ANIM_CSS_END*/
 </style>
 <script type="application/json" id="bs-access">{"reading":{"mode":"dates","s":"2026-10-05","e":"2026-10-27","r":9},"listening":{"mode":"closed","s":"","e":"","r":2},"writing":{"mode":"closed","s":"","e":"","r":0},"writing2":{"mode":"closed","s":"","e":"","r":0},"speaking":{"mode":"closed","s":"","e":"","r":0}}</script>
 <div id="app"></div>
@@ -10970,7 +11012,7 @@ const TTS = {
     return {voice:best,pitch:1};
   },
   quality(){ const b = this.ranked()[0]; return b? this.score(b) : -1; },
-  stop(){ if(window.__TU_STOP){ try{ window.__TU_STOP(); }catch(e){} } if(this.ok){ try{ speechSynthesis.cancel(); }catch(e){} } if(this.cur){ const c=this.cur; this.cur=null; c.onEnd && c.onEnd(true); } },
+  stop(){ if(window.__TU_STOP){ try{ window.__TU_STOP(); }catch(e){} } if(window.__PL_STOP){ try{ window.__PL_STOP(); }catch(e){} } if(this.ok){ try{ speechSynthesis.cancel(); }catch(e){} } if(this.cur){ const c=this.cur; this.cur=null; c.onEnd && c.onEnd(true); } },
   speak(lines, onEnd, rate){
     this.stop();
     if(!this.ok){ onEnd && onEnd(false); return; }
@@ -10999,26 +11041,272 @@ const TTS = {
 };
 if(TTS.ok){ TTS.load(); try{ speechSynthesis.onvoiceschanged = ()=>{ const before = TTS.voices.length; TTS.load(); if(before===0 && TTS.voices.length && typeof VIEW!=="undefined" && VIEW.name==="home") render(); }; }catch(e){} }
 
-/* Audio player widget. lines = ["W: ..."], opts {label, sub, once, onDone} */
+/* Animated neural-voice audio player widget (no subtitles). lines = ["W: ..."], opts {label, sub, once, onDone, rate, pack} */
+const __CLIP_LOADERS = {};
+const __CLIP_AUDIOS = {};
+let __plSeq = 0;
+function clipHash(lines){
+  const norm = lines.map(l=>String(l).replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim()).join("\n");
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for(let i=0;i<norm.length;i++){
+    const c = norm.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i), 0x01000193) >>> 0;
+  }
+  return h1.toString(36).padStart(7,"0") + h2.toString(36).padStart(7,"0");
+}
+function loadClipPack(pack){
+  if(!pack) return Promise.resolve(null);
+  if(window.__CLIP_AUDIO && window.__CLIP_AUDIO[pack]) return Promise.resolve(window.__CLIP_AUDIO[pack]);
+  if(__CLIP_LOADERS[pack]) return __CLIP_LOADERS[pack];
+  __CLIP_LOADERS[pack] = new Promise(resolve=>{
+    const sc = document.createElement("script");
+    sc.src = "audio/"+pack+".js";
+    sc.async = true;
+    sc.onload = ()=> resolve((window.__CLIP_AUDIO && window.__CLIP_AUDIO[pack]) || null);
+    sc.onerror = ()=> resolve(null);
+    document.head.appendChild(sc);
+  });
+  return __CLIP_LOADERS[pack];
+}
+function getPackAudio(pack){
+  if(!__CLIP_AUDIOS[pack]){
+    const a = new Audio("audio/"+pack+".mp3");
+    a.preload = "auto";
+    __CLIP_AUDIOS[pack] = { el: a, ctx: null, analyser: null, freq: null };
+  }
+  return __CLIP_AUDIOS[pack];
+}
 function player(lines, opts){
   opts = opts||{};
-  let plays = 0, playing = false;
-  const btn = h("button",{class:"play","aria-label":"Play audio",html:ICON.play});
-  const count = h("span",{class:"small muted mono"}, "");
-  const wrap = h("div",{class:"player"}, btn, h("div",{class:"lbl"}, h("b",null,opts.label||"Play the audio"), h("span",{class:"small muted"}, opts.sub || (onceMode(opts)? "You can play this once, as on the test." : "Replay is on for practice. Turn it off in Settings on your Progress page."))), h("div",{class:"wave","aria-hidden":"true"}, ...Array.from({length:14},()=>h("i"))), count);
-  if(!TTS.ok) wrap.append(h("div",{class:"no-audio"},"This browser cannot play synthetic speech. Open StratSix in Chrome, Edge or Safari, or ask your teacher to read the script aloud."));
-  else if(TTS.voices.length && TTS.quality() < 70 && !player._tipShown){ player._tipShown = true; wrap.append(h("div",{class:"no-audio"}, h("span",null,"The voice on this device sounds robotic. For natural audio, open StratSix in Microsoft Edge or install an enhanced English voice. "), h("button",{class:"btn ghost sm",type:"button",onclick:()=>go({name:"progress"})},"How to"))); }
-  btn.addEventListener("click", ()=>{
-    if(playing){ TTS.stop(); return; }
-    if(onceMode(opts) && plays>=1) return;
-    plays++; playing = true; wrap.classList.add("on"); btn.innerHTML = ICON.stop; btn.setAttribute("aria-label","Stop audio");
-    count.textContent = onceMode(opts) ? "" : "play "+plays;
-    TTS.speak(lines, (cancelled)=>{
-      playing=false; wrap.classList.remove("on"); btn.innerHTML = ICON.play; btn.setAttribute("aria-label","Play audio");
-      if(onceMode(opts) && plays>=1) btn.disabled = true;
-      opts.onDone && opts.onDone(cancelled);
-    }, opts.rate);
+  const uid = "pl"+(++__plSeq);
+  const pack = opts.pack || (typeof VIEW!=="undefined" && (VIEW.sec==="speaking" || VIEW.sec==="listening") && VIEW.day ? VIEW.sec+"/d"+String(VIEW.day).padStart(2,"0") : null);
+  const hash = clipHash(lines);
+  const seenRoles = [];
+  lines.forEach(l=>{
+    const m = /^([A-Z]{1,2}):\s*/.exec(String(l));
+    const r = m && (m[1][0]==="W" || m[1][0]==="M") ? m[1][0] : "N";
+    if(!seenRoles.includes(r)) seenRoles.push(r);
   });
+  if(!seenRoles.length) seenRoles.push("N");
+  const RLABEL = { N:"Speaker", W:"Woman", M:"Man" };
+
+  let plays = 0, playing = false, rafId = null, curRole = seenRoles[0], clipInfo = null, audioFailed = false;
+  const avEls = {};
+  const cast = h("div",{class:"pl-cast"});
+  seenRoles.forEach((r, idx)=>{
+    const ring = h("div",{class:"pl-av-ring",html:tuAvatarSvg(r, uid)}, h("div",{class:"pl-av-pulse"}));
+    const lbl = seenRoles.length > 1 ? h("span",{class:"pl-av-lbl"}, RLABEL[r]) : null;
+    const el = h("div",{class:"pl-av"+(idx===0?" on":"")}, ring, lbl);
+    avEls[r] = { el, head: ring.querySelector(`[data-head="${r}"]`), mouth: ring.querySelector(`[data-mouth="${r}"]`) };
+    cast.append(el);
+  });
+
+  const btn = h("button",{class:"play",type:"button","aria-label":"Play audio",html:ICON.play});
+  const badgeTxt = h("span",null, pack ? "Neural Voice" : "Voice");
+  const badge = h("span",{class:"pl-badge"}, h("i"), badgeTxt);
+  const wcan = h("canvas",{class:"pl-wcan","aria-hidden":"true"});
+  const barFill = h("i");
+  const timeEl = h("span",{class:"pl-time"}, "");
+  const count = h("span",{class:"pl-cnt"}, "");
+  const subText = opts.sub === " " ? "" : (opts.sub || (onceMode(opts)? "You can play this once, as on the test." : "Replay is on for practice."));
+  const mid = h("div",{class:"pl-mid"},
+    h("div",{class:"pl-top"}, h("span",{class:"pl-title"}, opts.label||"Play the audio"), badge),
+    subText ? h("span",{class:"pl-sub"}, subText) : null,
+    h("div",{class:"pl-meta"}, wcan, h("div",{class:"pl-bar","aria-hidden":"true"}, barFill), timeEl, count)
+  );
+  const wrap = h("div",{class:"player pl-anim"}, cast, btn, mid);
+
+  function fmtT(sec){ const s = Math.max(0, Math.floor(sec||0)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+  function setRole(role, isSpk){
+    curRole = avEls[role] ? role : seenRoles[0];
+    seenRoles.forEach(r=>{
+      const a = avEls[r];
+      a.el.classList.toggle("on", r===curRole);
+      a.el.classList.toggle("spk", r===curRole && isSpk);
+      if(!isSpk || r!==curRole){
+        if(a.mouth){ a.mouth.setAttribute("ry","1.8"); a.mouth.setAttribute("rx","6.1"); }
+        if(a.head){ a.head.style.transform = "rotate(0deg)"; }
+      }
+    });
+  }
+  function drawWave(energy, packObj){
+    const dpr = window.devicePixelRatio || 1;
+    const rect = wcan.getBoundingClientRect();
+    const w = Math.max(60, Math.floor((rect.width||110)*dpr));
+    const ht = Math.max(14, Math.floor((rect.height||20)*dpr));
+    if(wcan.width !== w || wcan.height !== ht){ wcan.width = w; wcan.height = ht; }
+    const ctx = wcan.getContext("2d"); if(!ctx) return;
+    ctx.clearRect(0,0,w,ht);
+    const bars = 14, gap = 2*dpr, bw = Math.max(2,(w-gap*(bars+1))/bars), midY = ht/2, now = performance.now()*0.009;
+    const an = packObj && packObj.analyser, fd = packObj && packObj.freq;
+    for(let i=0;i<bars;i++){
+      let lv = 0.1;
+      if(playing){
+        if(an && fd){
+          const bin = Math.min(fd.length-1, Math.floor((i/bars)*(fd.length*0.75)));
+          lv = Math.max(0.14, (fd[bin]/255)*0.95);
+        } else {
+          const env = Math.sin(((i+0.5)/bars)*Math.PI);
+          lv = Math.max(0.14, energy*env*(0.65+0.35*Math.sin(now+i*0.8)));
+        }
+      }
+      const bh = Math.max(3*dpr, lv*ht*0.85);
+      ctx.fillStyle = playing ? (i%3===0 ? "#F2C14E" : "#5EEAD4") : "rgba(255,255,255,.26)";
+      ctx.fillRect(gap+i*(bw+gap), midY-bh/2, bw, bh);
+    }
+  }
+  function animFrame(energy, packObj){
+    const a = avEls[curRole];
+    if(a && playing){
+      const open = 1.8 + energy*6.2, wide = 6.0 + energy*2.1;
+      const tilt = Math.sin(performance.now()*0.0065)*(energy*2.3);
+      if(a.mouth){ a.mouth.setAttribute("ry", open.toFixed(2)); a.mouth.setAttribute("rx", wide.toFixed(2)); }
+      if(a.head){ a.head.style.transform = `rotate(${tilt.toFixed(2)}deg)`; }
+    }
+    drawWave(energy, packObj);
+  }
+
+  let activeFinish = null;
+  function finishPlayback(cancelled){
+    if(!playing) return;
+    playing = false;
+    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+    if(window.__PL_STOP === cancelMine) window.__PL_STOP = null;
+    if(activeFinish){ const fn = activeFinish; activeFinish = null; fn(); }
+    wrap.classList.remove("on");
+    btn.innerHTML = ICON.play; btn.setAttribute("aria-label","Play audio");
+    setRole(seenRoles[0], false);
+    animFrame(0, null);
+    if(!cancelled && clipInfo) barFill.style.width = "100%";
+    if(onceMode(opts) && plays>=1) btn.disabled = true;
+    opts.onDone && opts.onDone(cancelled);
+  }
+  const cancelMine = () => finishPlayback(true);
+
+  function playFallback(){
+    if(window.__PL_STOP === cancelMine) window.__PL_STOP = null;
+    badgeTxt.textContent = "Device Voice";
+    const tickFb = ()=>{
+      if(!playing) return;
+      const e = 0.25 + 0.5*Math.abs(Math.sin(performance.now()*0.012));
+      animFrame(e, null);
+      rafId = requestAnimationFrame(tickFb);
+    };
+    setRole(seenRoles[0], true);
+    rafId = requestAnimationFrame(tickFb);
+    TTS.speak(lines, (cancelled)=>{
+      finishPlayback(cancelled);
+    }, opts.rate);
+  }
+
+  function playRealClip(packName, clip){
+    const pObj = getPackAudio(packName);
+    const a = pObj.el;
+    if(location.protocol==="http:" || location.protocol==="https:"){
+      try{
+        if(!pObj.ctx){
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if(Ctx){
+            pObj.ctx = new Ctx();
+            pObj.analyser = pObj.ctx.createAnalyser();
+            pObj.analyser.fftSize = 64;
+            pObj.freq = new Uint8Array(pObj.analyser.frequencyBinCount);
+            const src = pObj.ctx.createMediaElementSource(a);
+            src.connect(pObj.analyser);
+            pObj.analyser.connect(pObj.ctx.destination);
+          }
+        }
+        if(pObj.ctx && pObj.ctx.state==="suspended") pObj.ctx.resume();
+      }catch(e){ pObj.analyser = null; }
+    }
+    const dur = Math.max(0.2, clip.e - clip.s);
+    const rate = opts.rate || S.settings.rate || 1;
+    const onErr = ()=>{ audioFailed = true; if(playing){ activeFinish = null; a.pause(); playFallback(); } };
+    const onEnd = ()=>{ if(playing) finishPlayback(false); };
+    a.addEventListener("error", onErr, {once:true});
+    a.addEventListener("ended", onEnd, {once:true});
+    activeFinish = ()=>{ try{ a.pause(); }catch(e){} a.removeEventListener("error", onErr); a.removeEventListener("ended", onEnd); };
+
+    const begin = ()=>{
+      if(!playing) return;
+      a.playbackRate = rate;
+      try{ a.currentTime = clip.s; }catch(e){}
+      a.play().then(()=>{
+        const step = ()=>{
+          if(!playing) return;
+          const rel = Math.max(0, (a.currentTime||clip.s) - clip.s);
+          if(a.currentTime >= clip.e - 0.03){
+            finishPlayback(false);
+            return;
+          }
+          barFill.style.width = Math.min(100, (rel/dur)*100).toFixed(1) + "%";
+          timeEl.textContent = fmtT(rel)+" / "+fmtT(dur);
+          let spRole = seenRoles[0], inSpeech = false;
+          if(clip.l && clip.l.length){
+            for(let i=0;i<clip.l.length;i++){
+              const seg = clip.l[i];
+              if(rel >= seg[1] - 0.04){ spRole = seg[0]; }
+              if(rel >= seg[1] - 0.04 && rel <= seg[2] + 0.04){ spRole = seg[0]; inSpeech = true; break; }
+            }
+          } else inSpeech = true;
+          setRole(spRole, true);
+          let energy = inSpeech ? (0.28 + 0.52*Math.abs(Math.sin(performance.now()*0.013))) : 0.06;
+          if(pObj.analyser && pObj.freq){
+            pObj.analyser.getByteFrequencyData(pObj.freq);
+            let sum = 0; for(let i=1;i<14;i++) sum += pObj.freq[i];
+            const avg = sum/(13*255);
+            if(avg > 0.02) energy = Math.min(1, avg*1.75);
+          }
+          animFrame(energy, pObj);
+          rafId = requestAnimationFrame(step);
+        };
+        rafId = requestAnimationFrame(step);
+      }).catch(()=>{
+        audioFailed = true;
+        activeFinish = null;
+        playFallback();
+      });
+    };
+    if(a.readyState >= 1) begin();
+    else { a.addEventListener("loadedmetadata", begin, {once:true}); a.load(); }
+  }
+
+  btn.addEventListener("click", async ()=>{
+    if(playing){ finishPlayback(true); return; }
+    if(onceMode(opts) && plays>=1) return;
+    TTS.stop();
+    plays++; playing = true;
+    window.__PL_STOP = cancelMine;
+    wrap.classList.add("on"); btn.innerHTML = ICON.stop; btn.setAttribute("aria-label","Stop audio");
+    count.textContent = onceMode(opts) ? "" : "play "+plays;
+    barFill.style.width = "0%";
+    if(pack && !clipInfo && !audioFailed){
+      const m = await loadClipPack(pack);
+      if(!playing) return;
+      if(m && m.clips && m.clips[hash]) clipInfo = m.clips[hash];
+      else audioFailed = true;
+    }
+    if(pack && clipInfo && !audioFailed){
+      badgeTxt.textContent = "Neural Voice";
+      playRealClip(pack, clipInfo);
+    } else {
+      playFallback();
+    }
+  });
+
+  drawWave(0, null);
+  if(pack){
+    loadClipPack(pack).then(m=>{
+      if(m && m.clips && m.clips[hash]){
+        clipInfo = m.clips[hash];
+        timeEl.textContent = fmtT(clipInfo.e - clipInfo.s);
+        badgeTxt.textContent = "Neural Voice";
+      } else {
+        badgeTxt.textContent = "Device Voice";
+      }
+    });
+  }
   wrap.plays = ()=>plays;
   return wrap;
 }
