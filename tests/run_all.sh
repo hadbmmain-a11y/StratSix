@@ -19,6 +19,7 @@ run python3 tests/test_sheet.py
 run python3 tests/test_rubric.py
 run python3 tests/test_gram.py
 run python3 tests/test_tut_audio.py
+run python3 tests/test_sec_audio.py
 run python3 tests/test_w2.py
 run python3 tests/test_reading.py
 run python3 tests/test_remove.py
