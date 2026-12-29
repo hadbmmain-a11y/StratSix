@@ -27,20 +27,31 @@ async def main():
     tag = m.group(0)
     assert 'integrity="sha384-' in tag, "Supabase script missing SHA-384 SRI"
     assert 'crossorigin="anonymous"' in tag, "Supabase script missing crossorigin=anonymous"
+    assert 'http-equiv="Content-Security-Policy"' in html, "index.html missing CSP meta tag"
+    assert 'name="referrer" content="strict-origin-when-cross-origin"' in html, "index.html missing Referrer-Policy"
+
+    priv = (ROOT / "privacy.html").read_text(encoding="utf-8")
+    assert 'http-equiv="Content-Security-Policy"' in priv, "privacy.html missing CSP meta tag"
 
     sql = (ROOT / "supabase" / "migrations" / "20261229_c2_guard_scores_update.sql").read_text(encoding="utf-8").lower()
     assert "before insert or update on public.submissions" in sql
     assert "before insert or update on public.final_evaluations" in sql
     assert "tg_op = 'update'" in sql
 
-    # 2. Browser checks: backup sanitization & safeHref URL filtering
+    sql3 = (ROOT / "supabase" / "migrations" / "20261229_c3_limits_ratelimit_audit.sql").read_text(encoding="utf-8").lower()
+    for needle in ("submissions_rate_limit", "ai_save_attempts", "create table if not exists public.audit_log", "file_size_limit = 26214400", "progress_state_size_limit"):
+        assert needle in sql3, f"C3 migration missing {needle}"
+
+    # 2. Browser checks: backup sanitization, safeHref URL filtering, and zero CSP errors
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         ctx = await br.new_context(viewport={"width": 1200, "height": 800})
         await ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith("file:") else r.abort())
         page = await ctx.new_page()
         errs = []
+        csp_errs = []
         page.on("pageerror", lambda e: errs.append(str(e)))
+        page.on("console", lambda m: csp_errs.append(m.text) if "Content Security Policy" in m.text else None)
         await ctx.add_init_script(FAKE)
         await page.goto("file://" + str(ROOT / "index.html"))
         await page.evaluate(
@@ -85,7 +96,8 @@ async def main():
         assert after["day1"], f"Legitimate progress not restored: {after}"
 
         assert not errs, f"Page errors: {errs}"
-        print("PASS: SRI, SQL update-guard migration, backup sanitization, and safeHref verified")
+        assert not csp_errs, f"CSP console errors: {csp_errs}"
+        print("PASS: SRI, CSP, C2/C3 SQL migrations, backup sanitization, and safeHref verified")
         await br.close()
 
 
