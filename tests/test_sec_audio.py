@@ -44,7 +44,7 @@ async def main():
             if await page.evaluate("!!window.__BS_TEST && window.__BS_TEST.signedIn()"):
                 break
 
-        # 1. Verify all 17 Speaking + 17 Listening day bundles exist and have valid manifests
+        # 1. Verify all 17 Speaking + 17 Listening day bundles + 15 Listening Extra Hard Set bundles
         for sec in ("speaking", "listening"):
             sec_dir = AUDIO_ROOT / sec
             for d in range(1, 18):
@@ -55,7 +55,15 @@ async def main():
                 raw = js.read_text(encoding="utf-8")
                 data = json.loads(raw.split("=", 2)[-1].rstrip(";\n "))
                 assert data["dur"] > 10 and len(data["clips"]) >= 10, f"Invalid manifest {js}"
-        print("Verified all 34 Speaking & Listening neural MP3 day bundles and manifests")
+        for d in range(2, 17):
+            mp3 = AUDIO_ROOT / "listening" / f"h{d:02d}.mp3"
+            js = AUDIO_ROOT / "listening" / f"h{d:02d}.js"
+            assert mp3.exists() and mp3.stat().st_size > 5000, f"Missing/tiny {mp3}"
+            assert js.exists(), f"Missing {js}"
+            raw = js.read_text(encoding="utf-8")
+            data = json.loads(raw.split("=", 2)[-1].rstrip(";\n "))
+            assert data["dur"] > 10 and len(data["clips"]) >= 10, f"Invalid manifest {js}"
+        print("Verified all 34 Speaking & Listening + 15 Listening Extra Hard Set neural MP3 bundles")
 
         # 2. Verify Speaking Day 1 animated avatar player (no subtitles)
         await page.evaluate("window.__BS_TEST.go({name:'sec',sec:'speaking',day:1})")
@@ -86,8 +94,16 @@ async def main():
         li_badge = await page.locator(".player.pl-anim .pl-badge").first.inner_text()
         assert "Neural Voice" in li_badge, f"Expected Neural Voice on Listening Day 6, got {li_badge}"
 
+        # 4. Verify Listening Extra Hard Set Day 6 loads h06 neural voices
+        await page.evaluate("window.__BS_TEST.go({name:'hard',sec:'listening',day:6})")
+        await page.wait_for_timeout(800)
+        hs_players = await page.locator(".player.pl-anim").count()
+        assert hs_players >= 5, f"Expected animated players on Listening Extra Set Day 6, got {hs_players}"
+        hs_badge = await page.locator(".player.pl-anim .pl-badge").first.inner_text()
+        assert "Neural Voice" in hs_badge, f"Expected Neural Voice on Listening Extra Set Day 6, got {hs_badge}"
+
         assert not errs, f"Page errors: {errs}"
-        print("PASS: animated real-voice Speaking & Listening players verified (no subtitles)")
+        print("PASS: animated real-voice Speaking, Listening & Extra Hard Set players verified (no subtitles)")
         await br.close()
 
 
