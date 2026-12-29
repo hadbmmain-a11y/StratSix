@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230B3B3A%27/%3E%3Cpath d=%27M4 25 13 12l4 5 4-7 7 15z%27 fill=%27%23EAF6F2%27/%3E%3Cpath d=%27M21 10V4l5 2-5 2%27 fill=%27%23F2C14E%27/%3E%3C/svg%3E">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script></head><body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script></head><body>
 <style>
 /* Layout: StratSix · ivory study desk under a navy summit bar; dashboard opens on the 17-camp route to Band 6. */
 :root{
@@ -10824,6 +10824,14 @@ function sbErr(e){ const m = String((e && e.message) || e || ""); if(/row-level 
 let _syncT = null, _syncing = false, _again = false, _restoring = false, _retry = 0, _retryT = null;
 const SYNC = {state:"idle", err:"", restored:false};
 function isObj(x){ return !!x && typeof x==="object" && !Array.isArray(x); }
+function safeHref(u){ const s = String(u||"").trim(); return /^https:\/\//i.test(s) ? s : ""; }
+const BACKUP_KEYS = ["name","days","res","work","reflect","habits","tut","hard","sim","subs","settings","started","last"];
+function sanitizeBackup(o){
+  if(!isObj(o) || !isObj(o.days)) throw 0;
+  const clean = {};
+  BACKUP_KEYS.forEach(k=>{ if(Object.prototype.hasOwnProperty.call(o, k) && o[k]!==undefined) clean[k] = o[k]; });
+  return clean;
+}
 function syncDirty(){ return !S._remoteAt || (S._mod||0) > (S._pushed||0); }
 function syncLabel(){
   if(!signedIn()) return "on this device";
@@ -12971,7 +12979,7 @@ function viewRegister(){
     h("div",{class:"small muted"}, "By continuing you agree to the ", h("a",{href:"privacy.html",target:"_blank",rel:"noopener"},"Privacy Policy"), ". StratSix stores your name, email, progress, recordings and writing so your teacher can review them and give you feedback."),
     h("div",{class:"small muted"}, "Use the same Google account on every device. Your progress follows your account, so you never need a code."));
   const code = h("textarea",{class:"textarea",style:"min-height:80px",id:"rg-restore","aria-label":"Backup code",placeholder:"Paste your backup code here"});
-  const restore = h("details",{class:"panel"}, h("summary",{class:"q",style:"cursor:pointer"},"I used StratSix before Google sign-in (recover a backup)"), h("div",{class:"stack",style:"margin-top:10px"}, h("p",{class:"small muted"},"On your other device, open the Dashboard → Share a report, back up… → Copy backup code, then paste it here."), code, h("div",{class:"row"}, h("button",{class:"btn",type:"button",onclick:()=>{ try{ const t = code.value.trim(); const o = JSON.parse(t.startsWith("{")? t : decodeURIComponent(escape(atob(t)))); if(!o.days) throw 0; S = Object.assign(S,o); save(); toast("Account restored."); go({name:"home"}); }catch(e){ toast("That is not a StratSix backup code. Copy the whole code and try again."); } }},"Restore my account"))));
+  const restore = h("details",{class:"panel"}, h("summary",{class:"q",style:"cursor:pointer"},"I used StratSix before Google sign-in (recover a backup)"), h("div",{class:"stack",style:"margin-top:10px"}, h("p",{class:"small muted"},"On your other device, open the Dashboard → Share a report, back up… → Copy backup code, then paste it here."), code, h("div",{class:"row"}, h("button",{class:"btn",type:"button",onclick:()=>{ try{ const t = code.value.trim(); const o = sanitizeBackup(JSON.parse(t.startsWith("{")? t : decodeURIComponent(escape(atob(t))))); S = Object.assign(S,o); if(!(S.account && S.account.role==="teacher")) S.teacher = false; save(); toast("Account restored."); go({name:"home"}); }catch(e){ toast("That is not a StratSix backup code. Copy the whole code and try again."); } }},"Restore my account"))));
   return h("main",{class:"page",style:"max-width:720px"}, h("div",{class:"hero-main",style:"margin-bottom:16px"}, h("div",{class:"eyebrow"},"TOEFL iBT® test prep · 2026 format · B2–C1"), h("h1",null,"Sign in to StratSix"), h("p",null,"Sign in with your Google account. Your teacher can then see your work and give you feedback.")), h("div",{class:"panel stack"}, form), h("div",{style:"margin-top:12px"}, restore));
 }
 function editProfile(){
@@ -13366,7 +13374,7 @@ function progressPanels(){
   const code = h("textarea",{class:"textarea",style:"min-height:90px",placeholder:"Paste a backup code here to restore progress on this device.",id:"restore-code"});
   const backup = h("div",{class:"panel stack"}, h("div",{class:"eyebrow"},"Backup and settings"), h("h2",null,"Move to another device"), h("p",{class:"muted small"},"Your progress is saved to your account automatically when you are signed in with Google. If you need to move it by hand, copy your backup code and paste it into StratSix on your other device."),
     h("div",{class:"row"}, h("button",{class:"btn",onclick:()=>copyText(btoa(unescape(encodeURIComponent(JSON.stringify(S)))), null)},"Copy backup code"), h("button",{class:"btn",onclick:()=>offerDownload("StratSix-backup.json", JSON.stringify(S))},"Download backup")),
-    code, h("div",{class:"row"}, h("button",{class:"btn",onclick:()=>{ try{ const txt = code.value.trim(); const obj = JSON.parse(txt.startsWith("{")? txt : decodeURIComponent(escape(atob(txt)))); if(!obj.days) throw 0; S = Object.assign(S,obj); save(); toast("Progress restored."); render(); }catch(e){ toast("That code is not a StratSix backup. Copy it again and paste the whole code."); } }},"Restore progress")));
+    code, h("div",{class:"row"}, h("button",{class:"btn",onclick:()=>{ try{ const txt = code.value.trim(); const obj = sanitizeBackup(JSON.parse(txt.startsWith("{")? txt : decodeURIComponent(escape(atob(txt))))); S = Object.assign(S,obj); if(!(S.account && S.account.role==="teacher")) S.teacher = false; save(); toast("Progress restored."); render(); }catch(e){ toast("That code is not a StratSix backup. Copy it again and paste the whole code."); } }},"Restore progress")));
   const accuracy = h("div",{class:"panel stack"}, h("div",{class:"eyebrow"},"Auto-scored tasks"), h("h2",null,"Accuracy by task type"), empty? h("p",{class:"muted"},"Nothing scored yet. Your results appear here after you check answers in any practice task.") : bars, h("p",{class:"small muted"},"Red bars are under 60%. Review the strategy day for that task before your next mock."));
   return {accuracy, send, backup, trend:progressTrend()};
 }
@@ -13738,12 +13746,12 @@ function fbDetail(it){
 }
 function fbCard(it){
   const ai = aiParse(it.ai);
-  const aiBox = ai && !ai.err ? h("div",{class:"fb-score ai"}, h("div",{class:"small"},"AI estimate"), h("div",{class:"big"}, (ai.score||"–")+(ai.score&&ai.score.indexOf("/")<0?" / 5":"")), ai.band? h("div",{class:"small"},"≈ Band "+ai.band) : null, ai.link? h("a",{href:ai.link,target:"_blank",rel:"noopener",style:"color:#fff;font-weight:600"},"Open the full report") : null)
+  const aiBox = ai && !ai.err ? h("div",{class:"fb-score ai"}, h("div",{class:"small"},"AI estimate"), h("div",{class:"big"}, (ai.score||"–")+(ai.score&&ai.score.indexOf("/")<0?" / 5":"")), ai.band? h("div",{class:"small"},"≈ Band "+ai.band) : null, safeHref(ai.link)? h("a",{href:safeHref(ai.link),target:"_blank",rel:"noopener",style:"color:#fff;font-weight:600"},"Open the full report") : null)
     : h("div",{class:"fb-score pending"}, h("div",{class:"small muted"},"AI estimate"), h("div",{class:"big",style:"font-size:1.2rem"}, ai&&ai.err? "Not scored" : "In the queue"), h("div",{class:"small muted"}, ai&&ai.err? ai.err : "Arrives after the next scoring run."));
   const tBox = it.tscore!==""&&it.tscore!=null ? h("div",{class:"fb-score"}, h("div",{class:"small muted"},"Teacher score"), h("div",{class:"big"}, it.tscore+" / 5"), it.tnote? h("div",{class:"small"}, it.tnote) : null)
     : h("div",{class:"fb-score pending"}, h("div",{class:"small muted"},"Teacher score"), h("div",{class:"big",style:"font-size:1.2rem"},"Pending"), h("div",{class:"small muted"},"Your teacher reviews it."));
   return h("div",{class:"fb-card"},
-    h("div",{class:"row",style:"justify-content:space-between"}, h("div",null, h("div",{class:"eyebrow"}, it.section+(it.day? " · Day "+it.day : "")+" · "+new Date(it.time).toLocaleDateString()), h("h3",null, it.task)), it.link? h("a",{class:"btn sm",href:it.link,target:"_blank",rel:"noopener"}, it.section==="Speaking"? "My recording" : "My portfolio") : null),
+    h("div",{class:"row",style:"justify-content:space-between"}, h("div",null, h("div",{class:"eyebrow"}, it.section+(it.day? " · Day "+it.day : "")+" · "+new Date(it.time).toLocaleDateString()), h("h3",null, it.task)), safeHref(it.link)? h("a",{class:"btn sm",href:safeHref(it.link),target:"_blank",rel:"noopener"}, it.section==="Speaking"? "My recording" : "My portfolio") : null),
     h("div",{class:"fb-scores"}, aiBox, tBox),
     reportFor(it),
     rubricReport(it),
@@ -13793,9 +13801,9 @@ function teacherReview(){
     detail.append(h("div",{class:"panel stack"},
       h("div",{class:"eyebrow"}, it.section+(it.day?" · Day "+it.day:"")+" · "+it.task+" · "+new Date(it.time).toLocaleString()), h("h2",null, it.name),
       it.prompt? h("div",{class:"small"}, h("b",null,"Task: "), it.prompt) : null,
-      it.link? h("a",{class:"btn sm",href:it.link,target:"_blank",rel:"noopener"}, "Open the recording") : null,
+      safeHref(it.link)? h("a",{class:"btn sm",href:safeHref(it.link),target:"_blank",rel:"noopener"}, "Open the recording") : null,
       it.transcript? h("div",{class:"rec-heard"}, h("b",null, it.section==="Speaking"? "Transcript: " : "Response: "), it.transcript) : (it.section==="Speaking"? h("div",{class:"small muted"},"No transcript from this device. Listen to the recording.") : null),
-      h("div",{class:"fb-scores"}, h("div",{class:"fb-score ai"}, h("div",{class:"small"},"AI estimate"), h("div",{class:"big"}, ai&&ai.score? ai.score : "–"), ai&&ai.band? h("div",{class:"small"},"≈ Band "+ai.band):null, ai&&ai.link? h("a",{href:ai.link,target:"_blank",rel:"noopener",style:"color:#fff"},"AI report"):null), h("div",{class:"fb-score"}, h("div",{class:"small muted"},"Your score (0 to 5, halves allowed)"), sp)),
+      h("div",{class:"fb-scores"}, h("div",{class:"fb-score ai"}, h("div",{class:"small"},"AI estimate"), h("div",{class:"big"}, ai&&ai.score? ai.score : "–"), ai&&ai.band? h("div",{class:"small"},"≈ Band "+ai.band):null, ai&&safeHref(ai.link)? h("a",{href:safeHref(ai.link),target:"_blank",rel:"noopener",style:"color:#fff"},"AI report"):null), h("div",{class:"fb-score"}, h("div",{class:"small muted"},"Your score (0 to 5, halves allowed)"), sp)),
       flag, reportFor(it), fbDetail(it), scorer? scorer.node : null, ctxBox,
       h("label",{for:"tq-note",class:"small"},"Note to student"), note, h("div",{class:"row"}, agree, saveB)));
   }
@@ -16383,7 +16391,7 @@ try{ new MutationObserver(()=>{ clearTimeout(a11yLabel._t); a11yLabel._t = setTi
 
 /*RGATE_PATCH_END*/
 /* test hooks exist only when a test harness sets window.__BS_ENABLE_TEST before the page loads; nothing is exposed to students */
-if(window.__BS_ENABLE_TEST) window.__BS_TEST = {critRows, rubricReport, cleanRubric, stuAlerts, dayCells, heatClass, progressSummary, dayOverride, isUnlocked, modOpen, modCalc, loadGrants, setACC:c=>{ ACC = Object.assign({}, ACC_DEFAULT, c); }, getACC:()=>ACC, viewHash, parseHash, blkKey, buildCW, ssPost, ssGet, signedIn, syncNow, loadStudents, go, simOpen, simPlan, simLoad, simState, finBand, finTotals, finGrade, FIN, finClassRows, finSectionCard, VIEW:()=>VIEW, simLockText, getAcc:()=>ACC, setAcc:o=>{ ACC = Object.assign({}, ACC_DEFAULT, o||{}); }, rubricFor, aiNum, gapInfo, wordsOf, alignWords, whyBlock, repeatReport, reportFor, ctxLine, resultRows, resultStats, rowStatus, resultsPanel, fbCard, stuSubCard, STU, RESV, fs1, adoptSession, signOutGoogle, restoreProgress, syncLabel, syncDirty, S:()=>S, dayReqs, typingSeries, SYNC, timers:{clear(){ clearTimeout(_syncT); clearTimeout(_retryT); }}, save};
+if(window.__BS_ENABLE_TEST) window.__BS_TEST = {safeHref, sanitizeBackup, critRows, rubricReport, cleanRubric, stuAlerts, dayCells, heatClass, progressSummary, dayOverride, isUnlocked, modOpen, modCalc, loadGrants, setACC:c=>{ ACC = Object.assign({}, ACC_DEFAULT, c); }, getACC:()=>ACC, viewHash, parseHash, blkKey, buildCW, ssPost, ssGet, signedIn, syncNow, loadStudents, go, simOpen, simPlan, simLoad, simState, finBand, finTotals, finGrade, FIN, finClassRows, finSectionCard, VIEW:()=>VIEW, simLockText, getAcc:()=>ACC, setAcc:o=>{ ACC = Object.assign({}, ACC_DEFAULT, o||{}); }, rubricFor, aiNum, gapInfo, wordsOf, alignWords, whyBlock, repeatReport, reportFor, ctxLine, resultRows, resultStats, rowStatus, resultsPanel, fbCard, stuSubCard, STU, RESV, fs1, adoptSession, signOutGoogle, restoreProgress, syncLabel, syncDirty, S:()=>S, dayReqs, typingSeries, SYNC, timers:{clear(){ clearTimeout(_syncT); clearTimeout(_retryT); }}, save};
 })();
 
 </script>
