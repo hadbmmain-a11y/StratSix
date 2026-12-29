@@ -23,5 +23,6 @@ run python3 tests/test_sec_audio.py
 run python3 tests/test_w2.py
 run python3 tests/test_reading.py
 run python3 tests/test_remove.py
+run python3 tests/test_security.py
 for s in reading listening writing writing2 speaking; do run python3 tests/test_sec.py $s; done
 [ $fail = 0 ] && echo "ALL CHECKS PASSED" || { echo "SOME CHECKS FAILED"; exit 1; }
