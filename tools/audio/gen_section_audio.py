@@ -110,6 +110,21 @@ JS_EXTRACT = r"""() => {
       out[sec][d.n] = uniq;
     });
   }
+  out['listening-hard'] = {};
+  const hs = (BS.hardSets && BS.hardSets.listening) || {};
+  for (const [dayKey, hb] of Object.entries(hs)) {
+    const arr = [];
+    (hb.variants || []).forEach(v => v.forEach(sb => extract(sb, arr)));
+    const seen = new Set();
+    const uniq = [];
+    arr.forEach(item => {
+      if (!seen.has(item.h)) {
+        seen.add(item.h);
+        uniq.push(item);
+      }
+    });
+    out['listening-hard'][dayKey] = uniq;
+  }
   return out;
 }"""
 
@@ -230,10 +245,12 @@ async def synth_line(sem: asyncio.Semaphore, role: str, voice: str, text: str):
 
 
 async def build_day(sem: asyncio.Semaphore, sec: str, day_num: int, clips: list, force: bool = False):
-    pack = f"{sec}/d{day_num:02d}"
-    out_dir = AUDIO_ROOT / sec
-    out_mp3 = out_dir / f"d{day_num:02d}.mp3"
-    out_js = out_dir / f"d{day_num:02d}.js"
+    folder = "listening" if sec == "listening-hard" else sec
+    prefix = "h" if sec == "listening-hard" else "d"
+    pack = f"{folder}/{prefix}{day_num:02d}"
+    out_dir = AUDIO_ROOT / folder
+    out_mp3 = out_dir / f"{prefix}{day_num:02d}.mp3"
+    out_js = out_dir / f"{prefix}{day_num:02d}.js"
 
     if not force and out_mp3.exists() and out_js.exists() and out_mp3.stat().st_size > 2000:
         print(f"[skip] {pack} (already generated)", flush=True)
@@ -288,7 +305,7 @@ async def build_day(sem: asyncio.Semaphore, sec: str, day_num: int, clips: list,
             cursor += sil_clip_dur
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    list_file = CACHE_DIR / f"concat_{sec}_d{day_num:02d}.txt"
+    list_file = CACHE_DIR / f"concat_{folder}_{prefix}{day_num:02d}.txt"
     list_file.write_text("\n".join(f"file '{p.as_posix()}'" for p in concat_files) + "\n", encoding="utf-8")
 
     subprocess.run(
@@ -329,14 +346,14 @@ def parse_days(spec: str):
 
 async def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--section", choices=["speaking", "listening", "all"], default="all")
+    parser.add_argument("--section", choices=["speaking", "listening", "listening-hard", "all"], default="all")
     parser.add_argument("--days", default="1-17", help="Day range or list, e.g. 1-9 or 1,2,3")
     parser.add_argument("--concurrency", type=int, default=8)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
 
     all_data = await extract_all_days()
-    secs = ["speaking", "listening"] if args.section == "all" else [args.section]
+    secs = ["speaking", "listening", "listening-hard"] if args.section == "all" else [args.section]
     days = parse_days(args.days)
     sem = asyncio.Semaphore(args.concurrency)
 

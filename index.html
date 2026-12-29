@@ -11082,7 +11082,7 @@ function getPackAudio(pack){
 function player(lines, opts){
   opts = opts||{};
   const uid = "pl"+(++__plSeq);
-  const pack = opts.pack || (typeof VIEW!=="undefined" && (VIEW.sec==="speaking" || VIEW.sec==="listening") && VIEW.day ? VIEW.sec+"/d"+String(VIEW.day).padStart(2,"0") : null);
+  const pack = opts.pack || (typeof VIEW!=="undefined" && (VIEW.sec==="speaking" || VIEW.sec==="listening") && VIEW.day ? VIEW.sec+"/"+(VIEW.name==="hard"?"h":"d")+String(VIEW.day).padStart(2,"0") : null);
   const hash = clipHash(lines);
   const seenRoles = [];
   lines.forEach(l=>{
