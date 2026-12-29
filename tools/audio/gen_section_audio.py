@@ -142,6 +142,9 @@ def clean_speech_text(text: str) -> str:
     t = re.sub(r"<[^>]+>", "", text)
     t = t.replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"')
     t = t.replace("\u2026", ", ").replace("...", ", ").replace("—", ", ").replace("–", " ")
+    t = re.sub(r"\bTOEFL\s+iBT\b", "Toe-ful I B T", t, flags=re.I)
+    t = re.sub(r"\bTOEFL\b", "Toe-ful", t, flags=re.I)
+    t = re.sub(r"\biBT\b", "I B T", t, flags=re.I)
     t = re.sub(r"\s+", " ", t).strip()
     return t
 

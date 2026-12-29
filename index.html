@@ -11030,7 +11030,9 @@ const TTS = {
     const next = () => {
       if(this.cur !== job) return;
       if(i >= q.length){ this.cur = null; onEnd && onEnd(false); return; }
-      const it = q[i++]; const u = new SpeechSynthesisUtterance(it.txt.trim());
+      const it = q[i++];
+      const spoken = it.txt.trim().replace(/\bTOEFL\s+iBT\b/gi,"Toe-ful I B T").replace(/\bTOEFL\b/gi,"Toe-ful").replace(/\biBT\b/gi,"I B T");
+      const u = new SpeechSynthesisUtterance(spoken);
       const p = this.pick(it.role); if(p.voice) u.voice = p.voice; u.pitch = p.pitch; u.rate = rate || S.settings.rate || 0.95; u.lang = (p.voice && p.voice.lang) || "en-US";
       u.onend = () => setTimeout(next, it.pause ? 380 : 40);
       u.onerror = () => setTimeout(next, 40);
